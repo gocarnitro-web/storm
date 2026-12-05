@@ -1,0 +1,2943 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STORM RUSSIA — Портал заявок (Сервер Sergust)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-top: #071326;
+      --bg-mid: #0d223f;
+      --bg-bot: #161129;
+      --glass: rgba(13, 27, 52, 0.78);
+      --glass-border: rgba(148, 210, 255, 0.22);
+      --accent-gold: #ffd166;
+      --accent-ice: #7dd3fc;
+      --accent-red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: linear-gradient(155deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      color: #f8fafc;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 36px rgba(2, 6, 23, 0.45);
+    }
+
+    .garland {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px 12px;
+      background: rgba(5, 13, 28, 0.85);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.16);
+      overflow: hidden;
+    }
+
+    .bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50%;
+      animation: blinkBulb 1.8s infinite alternate;
+    }
+
+    .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffd166; box-shadow: 0 0 10px #ffd166; animation-delay: 0.35s; }
+    .bulb:nth-child(4n+3) { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation-delay: 0.7s; }
+    .bulb:nth-child(4n+4) { background: #34d399; box-shadow: 0 0 10px #34d399; animation-delay: 1.05s; }
+
+    @keyframes blinkBulb {
+      0% { opacity: 0.35; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app-layer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(255, 209, 102, 0.22));
+      border-color: rgba(255, 209, 102, 0.75);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(125, 211, 252, 0.22);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(7, 19, 38, 0.6);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(125, 211, 252, 0.3);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 209, 102, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+
+  <div class="app-layer flex flex-col min-h-screen w-full max-w-none">
+    <!-- Новогодняя гирлянда -->
+    <div class="garland" aria-hidden="true">
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    </div>
+
+    <!-- Шапка сайта -->
+    <header class="glass-panel w-full px-4 sm:px-6 lg:px-8 py-4 border-b border-sky-300/20">
+      <div class="w-full flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+          <a href="#top" data-jump-tab="apply" class="flex items-center gap-3 group">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400/25 via-amber-300/20 to-red-500/25 border border-amber-300/50 flex items-center justify-center text-2xl shadow-lg">
+              🎄
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xl sm:text-2xl font-extrabold tracking-wide text-white group-hover:text-amber-300 transition">
+                  STORM RUSSIA
+                </span>
+                <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/40">
+                  Сервер Sergust
+                </span>
+                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-red-500/20 text-red-200 border border-red-400/40">
+                  ❄️ Зимний сезон
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-sky-200/80">
+                Официальный портал заявок, организаций, лидерства, кандидатов и общего чата
+              </p>
+            </div>
+          </a>
+        </div>
+
+        <!-- Быстрый ввод ника + кнопки действий -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex flex-wrap items-center gap-2 bg-slate-950/65 border border-sky-300/25 rounded-xl px-3 py-1.5">
+            <span class="text-sky-300 text-sm">👤</span>
+            <input
+              id="headerNickInput"
+              type="text"
+              placeholder="Укажите ник"
+              class="bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none w-36 sm:w-44"
+            />
+            <button
+              type="button"
+              id="headerExampleBtn"
+              class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-sky-400/20 hover:bg-sky-400/30 text-sky-200 border border-sky-300/30 transition"
+            >
+              Пример
+            </button>
+            <button
+              type="button"
+              id="headerMyAppsBtn"
+              class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-300/20 hover:bg-amber-300/30 text-amber-200 border border-amber-300/35 transition"
+            >
+              Мои заявки
+            </button>
+          </div>
+
+          <span id="headerRoleBadge" class="hidden px-3 py-1.5 text-xs font-bold rounded-xl border"></span>
+
+          <button
+            type="button"
+            id="snowToggleBtn"
+            class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900/75 hover:bg-slate-800 text-sky-200 border border-sky-300/25 transition"
+          >
+            ❄️ Снег: ВКЛ
+          </button>
+
+          <button
+            type="button"
+            data-tab-btn="admin"
+            class="px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl bg-gradient-to-r from-red-500/80 to-amber-500/80 hover:from-red-500 hover:to-amber-500 text-white border border-amber-200/40 shadow-md transition flex items-center gap-2"
+          >
+            <span>🛡️ Админ-панель</span>
+            <span id="pendingTotalBadge" class="px-2 py-0.5 text-xs rounded-full bg-slate-950/60 text-amber-200 font-extrabold">
+              0
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Навигация по вкладкам -->
+      <nav class="mt-4 flex flex-wrap gap-2" aria-label="Разделы портала">
+        <button type="button" data-tab-btn="apply" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sky-300/20 bg-slate-900/50 text-sky-100 hover:border-sky-300/50 transition">
+          📝 Подать заявку
+        </button>
+        <button type="button" data-tab-btn="orgs" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sky-300/20 bg-slate-900/50 text-sky-100 hover:border-sky-300/50 transition">
+          🏛️ Организации
+        </button>
+        <button type="button" data-tab-btn="leaders" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sky-300/20 bg-slate-900/50 text-sky-100 hover:border-sky-300/50 transition">
+          👑 Заявки на пост Лидера
+        </button>
+        <button type="button" data-tab-btn="candidates" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sky-300/20 bg-slate-900/50 text-sky-100 hover:border-sky-300/50 transition">
+          🎓 Комната кандидатов
+        </button>
+        <button type="button" data-tab-btn="news" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sky-300/20 bg-slate-900/50 text-sky-100 hover:border-sky-300/50 transition">
+          📰 Новости и FAQ
+        </button>
+        <button type="button" data-tab-btn="chat" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-sky-300/20 bg-slate-900/50 text-sky-100 hover:border-sky-300/50 transition">
+          💬 Общий чат
+        </button>
+      </nav>
+    </header>
+
+    <!-- Закреплённая строка статуса -->
+    <div id="pinnedStatusBar" class="w-full px-4 sm:px-6 lg:px-8 pt-3">
+      <div class="glass-panel rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border border-amber-300/30">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+          <span class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200 font-bold border border-amber-300/30">
+            📌 Закреплено
+          </span>
+          <span id="pinnedStatusText" class="text-sky-100">
+            Сервер Sergust открыт! Укажите ник в шапке или нажмите «Пример» для быстрого заполнения анкет.
+          </span>
+        </div>
+        <span class="text-xs text-amber-200/90 font-semibold shrink-0">
+          Сервер: Sergust
+        </span>
+      </div>
+    </div>
+
+    <!-- Основной контент -->
+    <main class="w-full max-w-none flex-1 px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- ВКЛАДКА 1: ПОДАТЬ ЗАЯВКУ -->
+      <section id="tab-apply" class="tab-section space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Левая колонка: Форма подачи заявки -->
+          <div class="xl:col-span-7 glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/15 pb-4">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2">
+                  <span>🎄 Подача заявки — STORM RUSSIA (Sergust)</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-sky-200/80 mt-1">
+                  Сервер: <strong class="text-amber-300">Sergust</strong>. Обязателен Telegram, Discord — по желанию, требуется минимум 3 улучшения.
+                </p>
+              </div>
+              <button
+                type="button"
+                id="applyExampleBtn"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-400/20 hover:bg-sky-400/30 text-sky-100 border border-sky-300/40 transition"
+              >
+                ✨ Пример
+              </button>
+            </div>
+
+            <form id="generalApplyForm" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Игровой Nick_Name *
+                  </label>
+                  <input
+                    id="appNick"
+                    type="text"
+                    required
+                    placeholder="Например: Artem_Volkov"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Сервер *
+                  </label>
+                  <input
+                    id="appServer"
+                    type="text"
+                    value="Sergust"
+                    readonly
+                    class="w-full rounded-xl bg-slate-900/90 border border-amber-300/35 px-3.5 py-2.5 text-sm font-bold text-amber-200 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Направление заявки *
+                  </label>
+                  <select
+                    id="appCategory"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-300"
+                  >
+                    <option value="Вступление в организацию">Вступление в организацию</option>
+                    <option value="Новогодний ивент / активность">Новогодний ивент / активность</option>
+                    <option value="Обращение / предложение">Обращение / предложение</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Организация (если вступление)
+                  </label>
+                  <select
+                    id="appOrg"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-300"
+                  >
+                    <option value="">Не выбрано</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Telegram (@username) *
+                  </label>
+                  <input
+                    id="appTelegram"
+                    type="text"
+                    required
+                    placeholder="@sergust_player"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Discord (необязательно)
+                  </label>
+                  <input
+                    id="appDiscord"
+                    type="text"
+                    placeholder="Например: artem_sergust (необязательно)"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                  />
+                </div>
+              </div>
+
+              <!-- Блок улучшений (минимум 3) -->
+              <div class="rounded-2xl bg-slate-950/55 border border-sky-300/20 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 class="text-sm font-bold text-amber-200">
+                      💡 Улучшения (минимум 3) *
+                    </h2>
+                    <p class="text-xs text-sky-200/75">
+                      Заполните минимум 3 пункта. Можно добавить дополнительные или нажать «Пример».
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      data-fill-imp="generalImprovementsList"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-300/15 hover:bg-amber-300/25 text-amber-200 border border-amber-300/30 transition"
+                    >
+                      ✨ Пример
+                    </button>
+                    <button
+                      type="button"
+                      data-add-imp="generalImprovementsList"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-400/20 hover:bg-sky-400/30 text-sky-100 border border-sky-300/30 transition"
+                    >
+                      + Добавить улучшение
+                    </button>
+                  </div>
+                </div>
+                <div id="generalImprovementsList" class="space-y-2.5"></div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                  Дополнительная информация / мотивация *
+                </label>
+                <textarea
+                  id="appComment"
+                  rows="3"
+                  required
+                  placeholder="Расскажите о вашем опыте на сервере Sergust, онлайне и целях..."
+                  class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                ></textarea>
+              </div>
+
+              <!-- Прикрепление фото до 2.5 МБ -->
+              <div class="rounded-2xl bg-slate-950/55 border border-sky-300/20 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="text-xs font-bold uppercase tracking-wider text-sky-200">
+                    📎 Прикрепить фото (скриншот статистики / /mm, до 2.5 МБ)
+                  </label>
+                  <button
+                    type="button"
+                    id="appClearPhotoBtn"
+                    class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-500/20 text-red-200 border border-red-400/35"
+                  >
+                    Удалить фото
+                  </button>
+                </div>
+                <input
+                  id="appPhotoInput"
+                  type="file"
+                  accept="image/*"
+                  class="block w-full text-xs text-sky-200 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border file:border-sky-300/35 file:text-xs file:font-bold file:bg-sky-400/20 file:text-white hover:file:bg-sky-400/30"
+                />
+                <div id="appPhotoPreviewBox" class="hidden">
+                  <img id="appPhotoPreviewImg" src="" alt="Превью фото" class="max-h-48 rounded-xl border border-sky-300/25 object-contain bg-slate-900" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="submit"
+                  class="px-5 py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-amber-400 to-sky-400 text-slate-950 hover:brightness-110 shadow-lg transition"
+                >
+                  🚀 Отправить заявку
+                </button>
+                <button
+                  type="button"
+                  id="copyGeneralTemplateBtn"
+                  class="px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/80 hover:bg-slate-800 text-sky-100 border border-sky-300/30 transition"
+                >
+                  📋 Скопировать анкету
+                </button>
+              </div>
+            </form>
+
+            <div id="generalSubmitResult" class="hidden rounded-2xl p-4 border border-emerald-400/40 bg-emerald-500/15 text-sm"></div>
+          </div>
+
+          <!-- Правая колонка: Проверка по номеру, поиск по нику и краткий FAQ -->
+          <div class="xl:col-span-5 space-y-6">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <h2 class="text-lg font-extrabold text-white">🔍 Проверка заявки по номеру</h2>
+              <div class="flex gap-2">
+                <input
+                  id="checkTicketInput"
+                  type="text"
+                  placeholder="Например: SR-1001"
+                  class="flex-1 rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                />
+                <button
+                  type="button"
+                  id="checkTicketBtn"
+                  class="px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-400/25 hover:bg-sky-400/35 text-white border border-sky-300/40 transition"
+                >
+                  Найти
+                </button>
+              </div>
+              <div id="ticketCheckResult" class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4 text-xs sm:text-sm text-sky-100/85">
+                Введите номер заявки, чтобы увидеть текущий статус на сервере Sergust и ответ проверяющего.
+              </div>
+            </div>
+
+            <div id="myAppsSearchCard" class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <h2 class="text-lg font-extrabold text-white">👤 Поиск всех заявок по Nick_Name</h2>
+              <div class="flex gap-2">
+                <input
+                  id="searchNickInput"
+                  type="text"
+                  placeholder="Укажите Nick_Name игрока"
+                  class="flex-1 rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                />
+                <button
+                  type="button"
+                  id="searchNickBtn"
+                  class="px-4 py-2.5 rounded-xl text-sm font-bold bg-amber-400/25 hover:bg-amber-400/35 text-amber-100 border border-amber-300/40 transition"
+                >
+                  Найти
+                </button>
+              </div>
+              <div id="nickSearchResults" class="space-y-3 text-xs sm:text-sm text-sky-100/85">
+                <div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4">
+                  Здесь появятся все поданные вами заявки (в организации, на пост Лидера и в Администрацию) по серверу Sergust.
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-3">
+              <h2 class="text-lg font-extrabold text-amber-200">❄️ Памятка по серверу Sergust</h2>
+              <ul class="space-y-2 text-xs sm:text-sm text-sky-100/90 list-disc pl-5">
+                <li>Для любой анкеты требуется заполнить <strong>минимум 3 улучшения</strong>.</li>
+                <li>Указывайте актуальный <strong>Telegram (@username)</strong>, чтобы с вами могли связаться.</li>
+                <li>Скриншоты принимаются в форматах изображений размером до <strong>2.5 МБ</strong>.</li>
+                <li>Зарегистрированным никам с выданной ролью доступен вход в <strong>Админ-панель</strong> по их рангам.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 2: ОРГАНИЗАЦИИ -->
+      <section id="tab-orgs" class="tab-section hidden space-y-6">
+        <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-sky-300/15 pb-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white">🏛️ Организации — Сервер Sergust</h2>
+              <p class="text-xs sm:text-sm text-sky-200/80 mt-1">
+                Все 11 организаций проекта: государственные структуры и криминальные ОПГ.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input
+                id="orgSearchInput"
+                type="text"
+                placeholder="Поиск организации..."
+                class="rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+              />
+              <button type="button" data-org-filter="all" class="org-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40">Все (11)</button>
+              <button type="button" data-org-filter="gov" class="org-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20">Гос. (8)</button>
+              <button type="button" data-org-filter="gang" class="org-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20">ОПГ (3)</button>
+            </div>
+          </div>
+
+          <div id="orgsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 3: ЗАЯВКИ НА ПОСТ ЛИДЕРА -->
+      <section id="tab-leaders" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <div class="xl:col-span-7 glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/15 pb-4">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white">👑 Заявки на пост Лидера (Sergust)</h2>
+                <p class="text-xs sm:text-sm text-sky-200/80 mt-1">
+                  Выберите открытую фракцию, укажите Telegram, минимум 3 улучшения и прикрепите скриншот статистики.
+                </p>
+              </div>
+              <button
+                type="button"
+                id="leaderExampleBtn"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-400/20 hover:bg-sky-400/30 text-sky-100 border border-sky-300/40 transition"
+              >
+                ✨ Пример
+              </button>
+            </div>
+
+            <form id="leaderApplyForm" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Игровой Nick_Name *
+                  </label>
+                  <input
+                    id="leaderNick"
+                    type="text"
+                    required
+                    placeholder="Например: Dmitriy_Sokolov"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Возраст / Уровень *
+                  </label>
+                  <input
+                    id="leaderAgeLevel"
+                    type="text"
+                    required
+                    placeholder="Например: 16 лет / 15 lvl"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Организация *
+                  </label>
+                  <select
+                    id="leaderOrgSelect"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-300"
+                  ></select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Telegram (@username) *
+                  </label>
+                  <input
+                    id="leaderTelegram"
+                    type="text"
+                    required
+                    placeholder="@leader_sergust"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Discord (необязательно)
+                  </label>
+                  <input
+                    id="leaderDiscord"
+                    type="text"
+                    placeholder="Необязательно"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                  />
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-slate-950/55 border border-sky-300/20 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="text-sm font-bold text-amber-200">👑 Улучшения для фракции (минимум 3) *</h3>
+                    <p class="text-xs text-sky-200/75">Опишите конкретные идеи для организации на сервере Sergust.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      data-fill-imp="leaderImprovementsList"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-300/15 hover:bg-amber-300/25 text-amber-200 border border-amber-300/30 transition"
+                    >
+                      ✨ Пример
+                    </button>
+                    <button
+                      type="button"
+                      data-add-imp="leaderImprovementsList"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-400/20 hover:bg-sky-400/30 text-sky-100 border border-sky-300/30 transition"
+                    >
+                      + Добавить улучшение
+                    </button>
+                  </div>
+                </div>
+                <div id="leaderImprovementsList" class="space-y-2.5"></div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                  Опыт на руководящих должностях и онлайн *
+                </label>
+                <textarea
+                  id="leaderExperience"
+                  rows="3"
+                  required
+                  placeholder="Опишите ваш опыт, средний суточный онлайн и готовность вести состав..."
+                  class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                ></textarea>
+              </div>
+
+              <div class="rounded-2xl bg-slate-950/55 border border-sky-300/20 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="text-xs font-bold uppercase tracking-wider text-sky-200">
+                    📎 Фото / скриншот статистики (до 2.5 МБ)
+                  </label>
+                  <button
+                    type="button"
+                    id="leaderClearPhotoBtn"
+                    class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-500/20 text-red-200 border border-red-400/35"
+                  >
+                    Удалить фото
+                  </button>
+                </div>
+                <input
+                  id="leaderPhotoInput"
+                  type="file"
+                  accept="image/*"
+                  class="block w-full text-xs text-sky-200 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border file:border-sky-300/35 file:text-xs file:font-bold file:bg-sky-400/20 file:text-white hover:file:bg-sky-400/30"
+                />
+                <div id="leaderPhotoPreviewBox" class="hidden">
+                  <img id="leaderPhotoPreviewImg" src="" alt="Превью фото лидера" class="max-h-48 rounded-xl border border-sky-300/25 object-contain bg-slate-900" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  class="px-5 py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-amber-400 to-red-400 text-slate-950 hover:brightness-110 shadow-lg transition"
+                >
+                  👑 Подать на пост Лидера
+                </button>
+                <button
+                  type="button"
+                  id="copyLeaderTemplateBtn"
+                  class="px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/80 hover:bg-slate-800 text-sky-100 border border-sky-300/30 transition"
+                >
+                  📋 Скопировать анкету
+                </button>
+              </div>
+            </form>
+
+            <div id="leaderSubmitResult" class="hidden rounded-2xl p-4 border border-emerald-400/40 bg-emerald-500/15 text-sm"></div>
+          </div>
+
+          <div class="xl:col-span-5 space-y-6">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <h3 class="text-lg font-extrabold text-amber-200">📋 Статус наборов на лидерство (Sergust)</h3>
+              <div id="leaderRecruitmentStatusList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <h3 class="text-lg font-extrabold text-white">✅ Список допущенных на обзвон Лидеров</h3>
+              <div id="approvedLeadersList" class="space-y-3 text-xs sm:text-sm text-sky-100/85">
+                <div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4">
+                  Список допущенных кандидатов появится после проверки заявок в Админ-панели.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 4: КОМНАТА КАНДИДАТОВ -->
+      <section id="tab-candidates" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <div class="xl:col-span-7 glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/15 pb-4">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-white">🎓 Комната кандидатов — Администрация (Sergust)</h2>
+                <p class="text-xs sm:text-sm text-sky-200/80 mt-1">
+                  Подача заявления на пост администратора / хелпера, открытые посты и список допущенных.
+                </p>
+              </div>
+              <button
+                type="button"
+                id="adminAppExampleBtn"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-400/20 hover:bg-sky-400/30 text-sky-100 border border-sky-300/40 transition"
+              >
+                ✨ Пример
+              </button>
+            </div>
+
+            <div id="closedAdminPostsNotice" class="hidden rounded-2xl p-4 bg-red-500/15 border border-red-400/40 text-red-100 text-sm font-semibold">
+              🔴 Набор на посты администрации на сервере Sergust временно закрыт.
+            </div>
+
+            <form id="candidateApplyForm" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Игровой Nick_Name *
+                  </label>
+                  <input
+                    id="candNick"
+                    type="text"
+                    required
+                    placeholder="Например: Maksim_Orlov"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Выбираемый пост администрации *
+                  </label>
+                  <select
+                    id="candPostSelect"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-300"
+                  ></select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Возраст *
+                  </label>
+                  <input
+                    id="candAge"
+                    type="number"
+                    min="13"
+                    max="99"
+                    required
+                    placeholder="Например: 16"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Telegram (@username) *
+                  </label>
+                  <input
+                    id="candTelegram"
+                    type="text"
+                    required
+                    placeholder="@cand_sergust"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                    Discord (необязательно)
+                  </label>
+                  <input
+                    id="candDiscord"
+                    type="text"
+                    placeholder="Необязательно"
+                    class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                  />
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-slate-950/55 border border-sky-300/20 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="text-sm font-bold text-amber-200">🛠️ Улучшения для администрации (минимум 3) *</h3>
+                    <p class="text-xs text-sky-200/75">Укажите минимум 3 идеи по улучшению работы администрации и модерации.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      data-fill-imp="candImprovementsList"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-300/15 hover:bg-amber-300/25 text-amber-200 border border-amber-300/30 transition"
+                    >
+                      ✨ Пример
+                    </button>
+                    <button
+                      type="button"
+                      data-add-imp="candImprovementsList"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-400/20 hover:bg-sky-400/30 text-sky-100 border border-sky-300/30 transition"
+                    >
+                      + Добавить улучшение
+                    </button>
+                  </div>
+                </div>
+                <div id="candImprovementsList" class="space-y-2.5"></div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                  Почему именно вы должны занять пост *
+                </label>
+                <textarea
+                  id="candMotivation"
+                  rows="3"
+                  required
+                  placeholder="Расскажите о знании правил, стрессоустойчивости и часовом поясе..."
+                  class="w-full rounded-xl bg-slate-950/70 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                ></textarea>
+              </div>
+
+              <div class="rounded-2xl bg-slate-950/55 border border-sky-300/20 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="text-xs font-bold uppercase tracking-wider text-sky-200">
+                    📎 Прикрепить фото (скриншот /mm, до 2.5 МБ)
+                  </label>
+                  <button
+                    type="button"
+                    id="candClearPhotoBtn"
+                    class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-500/20 text-red-200 border border-red-400/35"
+                  >
+                    Удалить фото
+                  </button>
+                </div>
+                <input
+                  id="candPhotoInput"
+                  type="file"
+                  accept="image/*"
+                  class="block w-full text-xs text-sky-200 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border file:border-sky-300/35 file:text-xs file:font-bold file:bg-sky-400/20 file:text-white hover:file:bg-sky-400/30"
+                />
+                <div id="candPhotoPreviewBox" class="hidden">
+                  <img id="candPhotoPreviewImg" src="" alt="Превью фото кандидата" class="max-h-48 rounded-xl border border-sky-300/25 object-contain bg-slate-900" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  id="candSubmitBtn"
+                  class="px-5 py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-sky-400 to-amber-300 text-slate-950 hover:brightness-110 shadow-lg transition"
+                >
+                  🎓 Отправить заявление
+                </button>
+                <button
+                  type="button"
+                  id="copyCandTemplateBtn"
+                  class="px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/80 hover:bg-slate-800 text-sky-100 border border-sky-300/30 transition"
+                >
+                  📋 Скопировать анкету
+                </button>
+              </div>
+            </form>
+
+            <div id="candSubmitResult" class="hidden rounded-2xl p-4 border border-emerald-400/40 bg-emerald-500/15 text-sm"></div>
+          </div>
+
+          <div class="xl:col-span-5 space-y-6">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <h3 class="text-lg font-extrabold text-amber-200">📌 Посты администрации (Sergust)</h3>
+              <div id="adminPostsPublicList" class="space-y-3"></div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <h3 class="text-lg font-extrabold text-white">📜 Список допущенных кандидатов</h3>
+              <div id="approvedCandidatesList" class="space-y-3 text-xs sm:text-sm text-sky-100/85">
+                <div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4">
+                  Список допущенных к обзвону кандидатов появится после одобрения заявок в Админ-панели.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 5: НОВОСТИ И FAQ -->
+      <section id="tab-news" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <div class="xl:col-span-7 glass-panel rounded-3xl p-5 sm:p-7 space-y-4">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">📰 Новости сервера Sergust</h2>
+            <div id="newsFeedList" class="space-y-4 text-xs sm:text-sm text-sky-100/85">
+              <div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4">
+                Новостей пока нет. Администраторы могут опубликовать первое объявление в Админ-панели.
+              </div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-5 glass-panel rounded-3xl p-5 sm:p-7 space-y-4">
+            <h2 class="text-xl font-extrabold text-amber-200">❓ Частые вопросы (FAQ)</h2>
+            <div class="space-y-3 text-xs sm:text-sm">
+              <div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4">
+                <p class="font-bold text-white">Как узнать статус заявки?</p>
+                <p class="text-sky-200/80 mt-1">Введите номер заявки (например, SR-1001) или свой Nick_Name во вкладке «Подать заявку».</p>
+              </div>
+              <div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4">
+                <p class="font-bold text-white">Сколько нужно указать улучшений?</p>
+                <p class="text-sky-200/80 mt-1">Для любой заявки необходимо заполнить минимум 3 улучшения.</p>
+              </div>
+              <div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4">
+                <p class="font-bold text-white">Как работают роли и доступ к админ-панели?</p>
+                <p class="text-sky-200/80 mt-1">Создатель выдаёт ранговые роли по Nick_Name в Админ-панели. При входе с этим ником открываются доступные для ранга функции.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 6: ОБЩИЙ ЧАТ -->
+      <section id="tab-chat" class="tab-section hidden space-y-6">
+        <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-sky-300/15 pb-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white">💬 Общий чат — Сервер Sergust</h2>
+              <p class="text-xs sm:text-sm text-sky-200/80 mt-1">
+                Общение игроков и администрации сервера Sergust с поддержкой фото (до 2.5 МБ) и эмодзи.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-chat-room="general" class="chat-room-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40"># общий-чат</button>
+              <button type="button" data-chat-room="help" class="chat-room-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20"># помощь-по-заявкам</button>
+              <button type="button" data-chat-room="winter" class="chat-room-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20"># зимний-вайб</button>
+            </div>
+          </div>
+
+          <div id="chatMessagesBox" class="rounded-2xl bg-slate-950/65 border border-sky-300/20 p-4 h-96 overflow-y-auto space-y-3">
+            <div class="text-center text-xs sm:text-sm text-sky-200/70 py-10">
+              Сообщений в этой комнате пока нет. Напишите первым!
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-emoji="🎄" class="emoji-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-sky-300/20 text-sm">🎄</button>
+            <button type="button" data-emoji="❄️" class="emoji-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-sky-300/20 text-sm">❄️</button>
+            <button type="button" data-emoji="👑" class="emoji-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-sky-300/20 text-sm">👑</button>
+            <button type="button" data-emoji="🛡️" class="emoji-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-sky-300/20 text-sm">🛡️</button>
+            <button type="button" data-emoji="🔥" class="emoji-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-sky-300/20 text-sm">🔥</button>
+            <button type="button" data-emoji="😂" class="emoji-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-sky-300/20 text-sm">😂</button>
+            <button type="button" data-emoji="👍" class="emoji-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-sky-300/20 text-sm">👍</button>
+            <button type="button" data-emoji="🇷🇺" class="emoji-btn px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-sky-300/20 text-sm">🇷🇺</button>
+          </div>
+
+          <form id="chatForm" class="space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <input
+                id="chatNickInput"
+                type="text"
+                placeholder="Ваш Nick_Name"
+                class="md:col-span-3 rounded-xl bg-slate-950/75 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+              />
+              <input
+                id="chatTextInput"
+                type="text"
+                placeholder="Напишите сообщение (Enter — отправить)..."
+                class="md:col-span-7 rounded-xl bg-slate-950/75 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+              />
+              <button
+                type="submit"
+                class="md:col-span-2 rounded-xl bg-gradient-to-r from-amber-400 to-sky-400 text-slate-950 font-extrabold text-sm py-2.5 hover:brightness-110 transition"
+              >
+                Отправить
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <input
+                  id="chatPhotoInput"
+                  type="file"
+                  accept="image/*"
+                  class="text-xs text-sky-200 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-sky-300/30 file:bg-sky-400/20 file:text-white file:font-semibold"
+                />
+                <button
+                  type="button"
+                  id="chatClearPhotoBtn"
+                  class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-500/20 text-red-200 border border-red-400/35"
+                >
+                  Убрать фото
+                </button>
+              </div>
+              <div id="chatPhotoPreviewBox" class="hidden">
+                <img id="chatPhotoPreviewImg" src="" alt="Превью фото в чате" class="h-14 rounded-lg border border-sky-300/25 object-cover" />
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 7: АДМИН-ПАНЕЛЬ -->
+      <section id="tab-admin" class="tab-section hidden space-y-6">
+        <!-- Блок входа в админ-панель -->
+        <div id="adminLoginCard" class="glass-panel rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto space-y-5">
+          <div class="flex items-center justify-between gap-3 border-b border-sky-300/15 pb-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white">🛡️ Вход в Админ-панель (Sergust)</h2>
+              <p class="text-xs sm:text-sm text-sky-200/80 mt-1">
+                Войдите по паролю Создателя или укажите зарегистрированный ник с выданной ролью.
+              </p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-300/40">
+              Sergust
+            </span>
+          </div>
+
+          <div id="recognizedRoleNotice" class="hidden rounded-2xl p-3.5 bg-sky-500/15 border border-sky-300/35 text-xs sm:text-sm text-sky-100"></div>
+
+          <form id="adminLoginForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                Ваш игровой Nick_Name (для входа по выданной роли)
+              </label>
+              <input
+                id="adminLoginNick"
+                type="text"
+                placeholder="Например: Pavel_Storm"
+                class="w-full rounded-xl bg-slate-950/75 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-sky-200 mb-1.5">
+                Пароль администратора (Создатель)
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input
+                  id="adminPassInput"
+                  type="password"
+                  placeholder="Введите пароль"
+                  class="flex-1 rounded-xl bg-slate-950/75 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                />
+                <button
+                  type="button"
+                  id="fillDamagePassBtn"
+                  class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-300/20 hover:bg-amber-300/30 text-amber-200 border border-amber-300/35 transition"
+                >
+                  Подставить пароль
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl text-sm font-extrabold bg-gradient-to-r from-red-500 to-amber-400 text-slate-950 hover:brightness-110 transition"
+              >
+                Войти в панель
+              </button>
+              <button
+                type="button"
+                id="quickRoleLoginBtn"
+                class="hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-400/25 hover:bg-sky-400/35 text-white border border-sky-300/40 transition"
+              >
+                Войти по выданной роли
+              </button>
+            </div>
+            <p id="adminLoginError" class="text-xs text-red-300 hidden"></p>
+          </form>
+        </div>
+
+        <!-- Рабочая зона админ-панели -->
+        <div id="adminWorkspace" class="hidden space-y-6">
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="text-xl font-extrabold text-white">🛡️ Админ-панель — Sergust</h2>
+              <span id="activeSessionRoleBadge" class="px-3 py-1 rounded-full text-xs font-extrabold border"></span>
+              <span id="activeSessionNickLabel" class="text-xs sm:text-sm text-sky-200/85"></span>
+            </div>
+            <button
+              type="button"
+              id="adminLogoutBtn"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/40 transition self-start lg:self-auto"
+            >
+              Выйти из сессии
+            </button>
+          </div>
+
+          <!-- Статистика -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-panel rounded-2xl p-4">
+              <div class="text-xs text-sky-200/75">Всего заявок</div>
+              <div id="statTotalApps" class="text-2xl font-extrabold text-white mt-1">0</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4">
+              <div class="text-xs text-amber-200/80">На рассмотрении</div>
+              <div id="statPendingApps" class="text-2xl font-extrabold text-amber-300 mt-1">0</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4">
+              <div class="text-xs text-emerald-200/80">Одобрено</div>
+              <div id="statApprovedApps" class="text-2xl font-extrabold text-emerald-300 mt-1">0</div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4">
+              <div class="text-xs text-red-200/80">Отклонено</div>
+              <div id="statRejectedApps" class="text-2xl font-extrabold text-red-300 mt-1">0</div>
+            </div>
+          </div>
+
+          <!-- Подвкладки админ-панели -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-admin-sub="apps" class="admin-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40">
+              📥 Заявки
+            </button>
+            <button type="button" data-admin-sub="recruit" class="admin-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20">
+              ⚙️ Наборы и посты
+            </button>
+            <button type="button" data-admin-sub="news" class="admin-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20">
+              📰 Новости
+            </button>
+            <button type="button" data-admin-sub="roles" class="admin-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20">
+              🏅 Роли и ранги
+            </button>
+          </div>
+
+          <!-- Подвкладка 1: Заявки -->
+          <div id="admin-sub-apps" class="admin-sub-panel glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              <div class="flex flex-wrap gap-2" id="adminAppScopeTabs">
+                <button type="button" data-app-scope="general" class="app-scope-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-400/25 text-white border border-sky-300/40">
+                  Общие и фракции
+                </button>
+                <button type="button" data-app-scope="leader" class="app-scope-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20">
+                  На пост Лидера
+                </button>
+                <button type="button" data-app-scope="candidate" class="app-scope-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20">
+                  В Администрацию
+                </button>
+              </div>
+              <input
+                id="adminSearchInput"
+                type="text"
+                placeholder="Поиск по нику, номеру или Telegram..."
+                class="rounded-xl bg-slate-950/75 border border-sky-300/25 px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+              />
+            </div>
+
+            <div id="adminAppsList" class="space-y-4"></div>
+          </div>
+
+          <!-- Подвкладка 2: Наборы и посты -->
+          <div id="admin-sub-recruit" class="admin-sub-panel hidden space-y-6">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <h3 class="text-lg font-extrabold text-amber-200">➕ Создать пост администрации (Sergust)</h3>
+              <form id="createAdminPostForm" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <input
+                  id="newAdminPostTitle"
+                  type="text"
+                  required
+                  placeholder="Название поста (например: Младший администратор)"
+                  class="md:col-span-4 rounded-xl bg-slate-950/75 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                />
+                <input
+                  id="newAdminPostDesc"
+                  type="text"
+                  required
+                  placeholder="Критерии и задачи поста..."
+                  class="md:col-span-5 rounded-xl bg-slate-950/75 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+                />
+                <select
+                  id="newAdminPostStatus"
+                  class="md:col-span-1 rounded-xl bg-slate-950/75 border border-sky-300/25 px-2.5 py-2.5 text-xs font-bold text-white"
+                >
+                  <option value="open">Открыт</option>
+                  <option value="closed">Закрыт</option>
+                </select>
+                <button
+                  type="submit"
+                  class="md:col-span-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm py-2.5 hover:brightness-110 transition"
+                >
+                  Создать
+                </button>
+              </form>
+
+              <div id="adminPostsManageList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 pt-2"></div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <h3 class="text-lg font-extrabold text-white">🏛️ Управление набором в организации и на лидерство (Sergust)</h3>
+              <div id="orgsRecruitmentManageList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+
+          <!-- Подвкладка 3: Новости -->
+          <div id="admin-sub-news" class="admin-sub-panel hidden glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <h3 class="text-lg font-extrabold text-amber-200">📢 Публикация новости для сервера Sergust</h3>
+            <form id="publishNewsForm" class="space-y-3">
+              <input
+                id="newsTitleInput"
+                type="text"
+                required
+                placeholder="Заголовок новости"
+                class="w-full rounded-xl bg-slate-950/75 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+              />
+              <textarea
+                id="newsBodyInput"
+                rows="3"
+                required
+                placeholder="Текст объявления..."
+                class="w-full rounded-xl bg-slate-950/75 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+              ></textarea>
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl text-sm font-extrabold bg-gradient-to-r from-amber-400 to-sky-400 text-slate-950 hover:brightness-110 transition"
+              >
+                Опубликовать новость
+              </button>
+            </form>
+            <div id="adminNewsList" class="space-y-3 pt-2"></div>
+          </div>
+
+          <!-- Подвкладка 4: Роли и ранги по нику -->
+          <div id="admin-sub-roles" class="admin-sub-panel hidden glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+            <div>
+              <h3 class="text-lg font-extrabold text-amber-200">🏅 Ранговые роли и привязка к Nick_Name</h3>
+              <p class="text-xs sm:text-sm text-sky-200/80 mt-1">
+                Выдайте роль конкретному нику: при входе с этим ником пользователь автоматически получает доступ к заявкам и разделам своего ранга.
+              </p>
+            </div>
+
+            <form id="assignRoleForm" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-950/55 border border-sky-300/20 rounded-2xl p-4">
+              <input
+                id="roleNickInput"
+                type="text"
+                required
+                placeholder="Nick_Name (например: Ivan_Kovalev)"
+                class="md:col-span-5 rounded-xl bg-slate-950/80 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+              />
+              <select
+                id="roleRankSelect"
+                class="md:col-span-5 rounded-xl bg-slate-950/80 border border-sky-300/25 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-300"
+              >
+                <option value="creator">Ранг 5 — Создатель (полный доступ + выдача ролей)</option>
+                <option value="head_admin">Ранг 4 — Главный администратор (все заявки, наборы, посты, новости, чат)</option>
+                <option value="curator">Ранг 3 — Куратор (лидеры, администрация, списки допущенных, новости)</option>
+                <option value="moderator">Ранг 2 — Модератор (общие заявки, фракции, чат)</option>
+                <option value="junior_mod">Ранг 1 — Младший модератор (только общие заявки и фракции)</option>
+              </select>
+              <button
+                type="submit"
+                class="md:col-span-2 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-extrabold text-sm py-2.5 hover:brightness-110 transition"
+              >
+                Выдать роль
+              </button>
+            </form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 text-xs">
+              <div class="rounded-2xl bg-slate-950/60 border border-amber-300/30 p-3">
+                <div class="font-bold text-amber-300">Создатель (Ранг 5)</div>
+                <p class="text-sky-200/75 mt-1">Все заявки, наборы, посты, новости, чат и выдача ролей.</p>
+              </div>
+              <div class="rounded-2xl bg-slate-950/60 border border-red-300/30 p-3">
+                <div class="font-bold text-red-300">Гл. администратор (Ранг 4)</div>
+                <p class="text-sky-200/75 mt-1">Все заявки, наборы, посты, новости и чат.</p>
+              </div>
+              <div class="rounded-2xl bg-slate-950/60 border border-purple-300/30 p-3">
+                <div class="font-bold text-purple-300">Куратор (Ранг 3)</div>
+                <p class="text-sky-200/75 mt-1">Заявки на лидеров и в администрацию, списки допущенных, новости.</p>
+              </div>
+              <div class="rounded-2xl bg-slate-950/60 border border-sky-300/30 p-3">
+                <div class="font-bold text-sky-300">Модератор (Ранг 2)</div>
+                <p class="text-sky-200/75 mt-1">Общие заявки и заявки во фракции, модерация чата.</p>
+              </div>
+              <div class="rounded-2xl bg-slate-950/60 border border-emerald-300/30 p-3">
+                <div class="font-bold text-emerald-300">Мл. модератор (Ранг 1)</div>
+                <p class="text-sky-200/75 mt-1">Просмотр и модерация общих заявок и фракций.</p>
+              </div>
+            </div>
+
+            <div id="assignedRolesList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Футер -->
+    <footer class="glass-panel w-full px-4 sm:px-6 lg:px-8 py-4 border-t border-sky-300/15 text-xs sm:text-sm text-sky-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="#top" data-jump-tab="apply" class="font-bold text-amber-300 hover:underline">STORM RUSSIA</a>
+        <span>•</span>
+        <span>Сервер: <strong>Sergust</strong></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="#orgs" data-jump-tab="orgs" class="hover:text-amber-300 transition">Организации</a>
+        <a href="#leaders" data-jump-tab="leaders" class="hover:text-amber-300 transition">Лидеры</a>
+        <a href="#candidates" data-jump-tab="candidates" class="hover:text-amber-300 transition">Кандидаты</a>
+        <a href="#chat" data-jump-tab="chat" class="hover:text-amber-300 transition">Общий чат</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Лайтбокс для просмотра фото -->
+  <div id="photoLightbox" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm items-center justify-center p-4">
+    <div class="relative max-w-4xl w-full glass-panel rounded-3xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <span id="lightboxCaption" class="text-sm font-bold text-sky-100">Просмотр фото</span>
+        <button id="closeLightboxBtn" type="button" class="px-3 py-1 rounded-xl bg-red-500/25 text-red-200 border border-red-400/40 text-xs font-bold">
+          Закрыть ✕
+        </button>
+      </div>
+      <img id="lightboxImg" src="" alt="Фото" class="max-h-[78vh] w-full object-contain rounded-2xl bg-slate-950" />
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      APPS: 'storm_sergust_apps_v1',
+      LEADERS: 'storm_sergust_leaders_v1',
+      CANDIDATES: 'storm_sergust_candidates_v1',
+      ORGS_STATE: 'storm_sergust_orgs_state_v1',
+      ADMIN_POSTS: 'storm_sergust_admin_posts_v1',
+      NEWS: 'storm_sergust_news_v1',
+      CHAT: 'storm_sergust_chat_v1',
+      ROLES: 'storm_sergust_roles_v1',
+      QUICK_NICK: 'storm_sergust_quick_nick_v1',
+      SNOW: 'storm_sergust_snow_v1',
+      COUNTER: 'storm_sergust_ticket_counter_v1'
+    };
+
+    const SERVER_NAME = 'Sergust';
+    const ADMIN_PASS = 'damage';
+    const MAX_PHOTO_BYTES = 2.5 * 1024 * 1024;
+
+    const ROLE_DEFS = {
+      creator: {
+        key: 'creator',
+        rank: 5,
+        label: 'Создатель',
+        badgeClass: 'bg-amber-400/20 text-amber-200 border-amber-300/50',
+        canAssignRoles: true,
+        canManageRecruit: true,
+        canManageNews: true,
+        canModerateChat: true,
+        scopes: ['general', 'leader', 'candidate']
+      },
+      head_admin: {
+        key: 'head_admin',
+        rank: 4,
+        label: 'Главный администратор',
+        badgeClass: 'bg-red-500/20 text-red-200 border-red-400/50',
+        canAssignRoles: false,
+        canManageRecruit: true,
+        canManageNews: true,
+        canModerateChat: true,
+        scopes: ['general', 'leader', 'candidate']
+      },
+      curator: {
+        key: 'curator',
+        rank: 3,
+        label: 'Куратор',
+        badgeClass: 'bg-purple-500/20 text-purple-200 border-purple-400/50',
+        canAssignRoles: false,
+        canManageRecruit: false,
+        canManageNews: true,
+        canModerateChat: false,
+        scopes: ['leader', 'candidate']
+      },
+      moderator: {
+        key: 'moderator',
+        rank: 2,
+        label: 'Модератор',
+        badgeClass: 'bg-sky-500/20 text-sky-200 border-sky-400/50',
+        canAssignRoles: false,
+        canManageRecruit: false,
+        canManageNews: false,
+        canModerateChat: true,
+        scopes: ['general']
+      },
+      junior_mod: {
+        key: 'junior_mod',
+        rank: 1,
+        label: 'Младший модератор',
+        badgeClass: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50',
+        canAssignRoles: false,
+        canManageRecruit: false,
+        canManageNews: false,
+        canModerateChat: false,
+        scopes: ['general']
+      }
+    };
+
+    const ORGANIZATIONS = [
+      { id: 'prav', name: 'Правительство области (Пра-во)', type: 'gov', icon: '🏛️', desc: 'Органы власти, лицензии, адвокатура и контроль государственных структур сервера Sergust.', req: '3+ lvl, знание устава и РП-отыгровок' },
+      { id: 'fsb', name: 'ФСБ', type: 'gov', icon: '🕵️', desc: 'Федеральная служба безопасности: контрразведка, спецоперации и контроль силовых структур.', req: '6+ lvl, высокий уровень РП, опыт в силовых фракциях' },
+      { id: 'umvd', name: 'УМВД', type: 'gov', icon: '🚓', desc: 'Патрулирование городов, пресечение преступлений, работа по розыску и охрана порядка.', req: '3+ lvl, знание УК РФ и КоАП' },
+      { id: 'gibdd', name: 'ГИБДД', type: 'gov', icon: '🚦', desc: 'Контроль дорожного движения, патрули на трассах, оформление ДТП и проверка документов.', req: '3+ lvl, знание ПДД и КоАП' },
+      { id: 'mo', name: 'Министерство обороны (МО)', type: 'gov', icon: '🪖', desc: 'Воинская часть, охрана складов и территории, призывная служба и строевая подготовка.', req: '3+ lvl, дисциплина и знание устава МО' },
+      { id: 'cb', name: 'Центральная больница (ЦБ)', type: 'gov', icon: '🏥', desc: 'Оказание медицинской помощи, выдача медицинских карт, дежурства и выезды на вызовы.', req: '3+ lvl, знание ценовой политики и РП-лечения' },
+      { id: 'smi', name: 'СМИ', type: 'gov', icon: '📺', desc: 'Редакция объявлений, проведение эфиров, репортажи с событий и новости сервера Sergust.', req: '3+ lvl, грамотность и знание П/Р/О и П/П/Э' },
+      { id: 'fsin', name: 'ФСИН', type: 'gov', icon: '⛓️', desc: 'Охрана исправительной колонии, конвоирование заключённых и поддержание режима.', req: '4+ lvl, дисциплина и знание правил ФСИН' },
+      { id: 'arz_opg', name: 'Арзамасская ОПГ', type: 'gang', icon: '🕶️', desc: 'Криминальная структура Арзамаса: налёты на военную часть, войны за бизнесы и влияние.', req: '3+ lvl, активность и командная игра' },
+      { id: 'bat_opg', name: 'Батыревская ОПГ', type: 'gang', icon: '🔥', desc: 'Братство посёлка Батырево: контроль территорий, поставки ресурсов и стрелы.', req: '3+ lvl, знание правил ОПГ' },
+      { id: 'lyt_opg', name: 'Лыткаринская ОПГ', type: 'gang', icon: '⚔️', desc: 'Организация Лыткарино: участие в захватах, контрабандо-РП и сплочённый состав.', req: '3+ lvl, готовность к частым мероприятиям' }
+    ];
+
+    const SAMPLE_IMPROVEMENTS = [
+      'Еженедельные РП-мероприятия и тренировки состава с выдачей премий активным участникам.',
+      'Прозрачная система отчётности и наставничества для новичков сервера Sergust.',
+      'Регулярные совместные операции и зимние события для повышения интереса игроков.'
+    ];
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function escapeHTML(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateNow() {
+      return new Date().toLocaleString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function nextTicketNumber() {
+      const current = Number(localStorage.getItem(STORAGE_KEYS.COUNTER) || '1000') + 1;
+      localStorage.setItem(STORAGE_KEYS.COUNTER, String(current));
+      return `SR-${current}`;
+    }
+
+    function normalizeNick(nick = '') {
+      return nick.trim().toLowerCase();
+    }
+
+    // Состояние
+    let apps = loadJSON(STORAGE_KEYS.APPS, []);
+    let leaders = loadJSON(STORAGE_KEYS.LEADERS, []);
+    let candidates = loadJSON(STORAGE_KEYS.CANDIDATES, []);
+    let orgsState = loadJSON(STORAGE_KEYS.ORGS_STATE, {});
+    let adminPosts = loadJSON(STORAGE_KEYS.ADMIN_POSTS, [
+      { id: 'post_helper', title: 'Агент поддержки (Хелпер)', desc: 'Ответы на вопросы игроков в /ask и помощь новичкам Sergust.', status: 'open' },
+      { id: 'post_admin', title: 'Младший администратор', desc: 'Слежка за порядком, модерация чата и помощь в проведении мероприятий.', status: 'open' }
+    ]);
+    let newsList = loadJSON(STORAGE_KEYS.NEWS, []);
+    let chatMessages = loadJSON(STORAGE_KEYS.CHAT, []);
+    let assignedRoles = loadJSON(STORAGE_KEYS.ROLES, {});
+
+    ORGANIZATIONS.forEach((org) => {
+      if (!orgsState[org.id]) {
+        orgsState[org.id] = { memberOpen: true, leaderOpen: true };
+      }
+    });
+    saveJSON(STORAGE_KEYS.ORGS_STATE, orgsState);
+
+    let activeTab = 'apply';
+    let activeOrgFilter = 'all';
+    let activeChatRoom = 'general';
+    let activeAdminSub = 'apps';
+    let activeAppScope = 'general';
+    let adminSession = null; // { nick, roleKey }
+
+    const photoBuffers = {
+      app: '',
+      leader: '',
+      cand: '',
+      chat: ''
+    };
+
+    function getRoleForNick(nick) {
+      const key = assignedRoles[normalizeNick(nick)];
+      return key && ROLE_DEFS[key] ? ROLE_DEFS[key] : null;
+    }
+
+    function getEffectivePermissions() {
+      if (!adminSession) return null;
+      return ROLE_DEFS[adminSession.roleKey] || null;
+    }
+
+    // Снег
+    const snowCanvas = document.getElementById('snowCanvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowEnabled = localStorage.getItem(STORAGE_KEYS.SNOW) !== 'false';
+    let snowflakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+
+    function initSnowflakes() {
+      const count = Math.min(90, Math.floor(window.innerWidth / 18));
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2.6 + 1,
+        vy: Math.random() * 1.1 + 0.5,
+        vx: (Math.random() - 0.5) * 0.6
+      }));
+    }
+
+    function renderSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      if (snowEnabled) {
+        snowCtx.fillStyle = 'rgba(224, 242, 254, 0.8)';
+        for (const f of snowflakes) {
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fill();
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > snowCanvas.height) {
+            f.y = -6;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x < 0) f.x = snowCanvas.width;
+          if (f.x > snowCanvas.width) f.x = 0;
+        }
+      }
+      requestAnimationFrame(renderSnow);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeSnow();
+      initSnowflakes();
+    });
+    resizeSnow();
+    initSnowflakes();
+    renderSnow();
+
+    function updateSnowButton() {
+      const btn = document.getElementById('snowToggleBtn');
+      btn.textContent = snowEnabled ? '❄️ Снег: ВКЛ' : '❄️ Снег: ВЫКЛ';
+    }
+    updateSnowButton();
+
+    document.getElementById('snowToggleBtn').addEventListener('click', () => {
+      snowEnabled = !snowEnabled;
+      localStorage.setItem(STORAGE_KEYS.SNOW, String(snowEnabled));
+      updateSnowButton();
+    });
+
+    // Лайтбокс
+    function openPhotoLightbox(src, caption = 'Просмотр фото') {
+      if (!src) return;
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent = caption;
+      const box = document.getElementById('photoLightbox');
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+    }
+
+    document.getElementById('closeLightboxBtn').addEventListener('click', () => {
+      const box = document.getElementById('photoLightbox');
+      box.classList.add('hidden');
+      box.classList.remove('flex');
+    });
+
+    // Поля улучшений (минимум 3)
+    function createImprovementRow(containerId, value = '') {
+      const container = document.getElementById(containerId);
+      const index = container.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2 imp-row';
+      row.innerHTML = `
+        <span class="text-xs font-extrabold text-amber-300 w-6 text-center shrink-0">${index}.</span>
+        <input
+          type="text"
+          value="${escapeHTML(value)}"
+          placeholder="Улучшение №${index}..."
+          class="imp-input flex-1 rounded-xl bg-slate-950/80 border border-sky-300/25 px-3 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-300"
+        />
+        ${
+          index > 3
+            ? `<button type="button" class="remove-imp-btn px-2.5 py-2 rounded-xl bg-red-500/20 text-red-200 border border-red-400/35 text-xs font-bold">✕</button>`
+            : ''
+        }
+      `;
+      if (row.querySelector('.remove-imp-btn')) {
+        row.querySelector('.remove-imp-btn').addEventListener('click', () => {
+          row.remove();
+          renumberImprovements(containerId);
+        });
+      }
+      container.appendChild(row);
+    }
+
+    function renumberImprovements(containerId) {
+      const container = document.getElementById(containerId);
+      Array.from(container.children).forEach((row, idx) => {
+        const num = idx + 1;
+        const badge = row.querySelector('span');
+        const input = row.querySelector('input');
+        if (badge) badge.textContent = `${num}.`;
+        if (input) input.placeholder = `Улучшение №${num}...`;
+      });
+    }
+
+    function resetImprovements(containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        createImprovementRow(containerId, '');
+      }
+    }
+
+    function fillSampleImprovements(containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      SAMPLE_IMPROVEMENTS.forEach((text) => createImprovementRow(containerId, text));
+    }
+
+    function readImprovements(containerId) {
+      const inputs = Array.from(document.querySelectorAll(`#${containerId} .imp-input`));
+      return inputs.map((el) => el.value.trim()).filter(Boolean);
+    }
+
+    document.querySelectorAll('[data-add-imp]').forEach((btn) => {
+      btn.addEventListener('click', () => createImprovementRow(btn.dataset.addImp, ''));
+    });
+
+    document.querySelectorAll('[data-fill-imp]').forEach((btn) => {
+      btn.addEventListener('click', () => fillSampleImprovements(btn.dataset.fillImp));
+    });
+
+    resetImprovements('generalImprovementsList');
+    resetImprovements('leaderImprovementsList');
+    resetImprovements('candImprovementsList');
+
+    // Загрузка фото с проверкой 2.5 МБ
+    function bindPhotoInput(inputId, previewBoxId, previewImgId, clearBtnId, bufferKey) {
+      const input = document.getElementById(inputId);
+      const box = document.getElementById(previewBoxId);
+      const img = document.getElementById(previewImgId);
+      const clearBtn = document.getElementById(clearBtnId);
+
+      input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          alert('Выберите файл изображения (PNG, JPG, WEBP).');
+          input.value = '';
+          return;
+        }
+        if (file.size > MAX_PHOTO_BYTES) {
+          alert('Размер фото превышает 2.5 МБ. Выберите файл поменьше.');
+          input.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          photoBuffers[bufferKey] = reader.result;
+          img.src = reader.result;
+          box.classList.remove('hidden');
+          clearBtn.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      clearBtn.addEventListener('click', () => {
+        photoBuffers[bufferKey] = '';
+        input.value = '';
+        img.src = '';
+        box.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+      });
+    }
+
+    bindPhotoInput('appPhotoInput', 'appPhotoPreviewBox', 'appPhotoPreviewImg', 'appClearPhotoBtn', 'app');
+    bindPhotoInput('leaderPhotoInput', 'leaderPhotoPreviewBox', 'leaderPhotoPreviewImg', 'leaderClearPhotoBtn', 'leader');
+    bindPhotoInput('candPhotoInput', 'candPhotoPreviewBox', 'candPhotoPreviewImg', 'candClearPhotoBtn', 'cand');
+    bindPhotoInput('chatPhotoInput', 'chatPhotoPreviewBox', 'chatPhotoPreviewImg', 'chatClearPhotoBtn', 'chat');
+
+    // Навигация по вкладкам
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-section').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tabBtn === tabName);
+      });
+      if (tabName === 'admin') {
+        syncAdminSessionUI();
+      }
+    }
+
+    document.querySelectorAll('[data-tab-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tabBtn));
+    });
+
+    document.querySelectorAll('[data-jump-tab]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchTab(link.dataset.jumpTab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Синхронизация ника и проверка роли
+    function applyNickEverywhere(nick) {
+      const clean = nick.trim();
+      localStorage.setItem(STORAGE_KEYS.QUICK_NICK, clean);
+
+      document.getElementById('headerNickInput').value = clean;
+      document.getElementById('appNick').value = clean;
+      document.getElementById('leaderNick').value = clean;
+      document.getElementById('candNick').value = clean;
+      document.getElementById('chatNickInput').value = clean;
+      document.getElementById('searchNickInput').value = clean;
+      document.getElementById('adminLoginNick').value = clean;
+
+      const role = getRoleForNick(clean);
+      const headerBadge = document.getElementById('headerRoleBadge');
+      const roleNotice = document.getElementById('recognizedRoleNotice');
+      const quickRoleBtn = document.getElementById('quickRoleLoginBtn');
+
+      if (role && clean) {
+        headerBadge.textContent = `🏅 ${role.label} (Ранг ${role.rank})`;
+        headerBadge.className = `px-3 py-1.5 text-xs font-bold rounded-xl border ${role.badgeClass}`;
+        headerBadge.classList.remove('hidden');
+
+        roleNotice.innerHTML = `Для ника <strong>${escapeHTML(clean)}</strong> выдана роль <strong>${role.label} (Ранг ${role.rank})</strong>. Вы можете войти в панель с правами своей роли.`;
+        roleNotice.classList.remove('hidden');
+        quickRoleBtn.classList.remove('hidden');
+
+        // Автоматически активируем сессию по зарегистрированному нику при входе в админ-панель
+        if (!adminSession || normalizeNick(adminSession.nick) !== normalizeNick(clean)) {
+          adminSession = { nick: clean, roleKey: role.key };
+        }
+      } else {
+        headerBadge.classList.add('hidden');
+        roleNotice.classList.add('hidden');
+        quickRoleBtn.classList.add('hidden');
+        if (adminSession && adminSession.roleKey !== 'creator') {
+          adminSession = null;
+        }
+      }
+
+      updatePinnedBar();
+      renderAll();
+    }
+
+    document.getElementById('headerNickInput').addEventListener('input', (e) => {
+      applyNickEverywhere(e.target.value);
+    });
+
+    document.getElementById('headerExampleBtn').addEventListener('click', () => {
+      applyNickEverywhere('Artem_Volkov');
+    });
+
+    document.getElementById('headerMyAppsBtn').addEventListener('click', () => {
+      switchTab('apply');
+      const nick = document.getElementById('headerNickInput').value.trim() || 'Artem_Volkov';
+      applyNickEverywhere(nick);
+      renderNickSearch(nick);
+      document.getElementById('myAppsSearchCard').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('applyExampleBtn').addEventListener('click', () => {
+      applyNickEverywhere('Artem_Volkov');
+      document.getElementById('appCategory').value = 'Вступление в организацию';
+      document.getElementById('appOrg').value = ORGANIZATIONS[0].name;
+      document.getElementById('appTelegram').value = '@artem_sergust';
+      document.getElementById('appDiscord').value = '';
+      fillSampleImprovements('generalImprovementsList');
+      document.getElementById('appComment').value = 'Активно играю на сервере Sergust, соблюдаю правила проекта и хочу приносить пользу.';
+    });
+
+    document.getElementById('leaderExampleBtn').addEventListener('click', () => {
+      applyNickEverywhere('Dmitriy_Sokolov');
+      document.getElementById('leaderAgeLevel').value = '16 лет / 15 lvl';
+      document.getElementById('leaderTelegram').value = '@dmitriy_sergust';
+      document.getElementById('leaderDiscord').value = '';
+      fillSampleImprovements('leaderImprovementsList');
+      document.getElementById('leaderExperience').value = 'Имею опыт руководства составом на сервере Sergust, онлайн 4+ часа в день.';
+    });
+
+    document.getElementById('adminAppExampleBtn').addEventListener('click', () => {
+      applyNickEverywhere('Maksim_Orlov');
+      document.getElementById('candAge').value = '16';
+      document.getElementById('candTelegram').value = '@maksim_sergust';
+      document.getElementById('candDiscord').value = '';
+      fillSampleImprovements('candImprovementsList');
+      document.getElementById('candMotivation').value = 'Хорошо знаю правила сервера Sergust, готов помогать игрокам и следить за порядком.';
+    });
+
+    // Заполнение списков организаций и постов администрации
+    function populateSelects() {
+      const appOrgSelect = document.getElementById('appOrg');
+      const leaderOrgSelect = document.getElementById('leaderOrgSelect');
+      const candPostSelect = document.getElementById('candPostSelect');
+
+      const prevAppOrg = appOrgSelect.value;
+      const prevLeaderOrg = leaderOrgSelect.value;
+      const prevCandPost = candPostSelect.value;
+
+      appOrgSelect.innerHTML = `<option value="">Не выбрано</option>` + ORGANIZATIONS.map((o) =>
+        `<option value="${escapeHTML(o.name)}">${escapeHTML(o.name)}</option>`
+      ).join('');
+
+      leaderOrgSelect.innerHTML = ORGANIZATIONS.map((o) => {
+        const isOpen = orgsState[o.id]?.leaderOpen !== false;
+        return `<option value="${escapeHTML(o.name)}">${escapeHTML(o.name)} ${isOpen ? '(Набор открыт)' : '(Набор закрыт)'}</option>`;
+      }).join('');
+
+      const openPosts = adminPosts.filter((p) => p.status === 'open');
+      const notice = document.getElementById('closedAdminPostsNotice');
+      const submitBtn = document.getElementById('candSubmitBtn');
+
+      if (openPosts.length === 0) {
+        candPostSelect.innerHTML = `<option value="">Набор закрыт</option>`;
+        notice.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        candPostSelect.innerHTML = openPosts.map((p) =>
+          `<option value="${escapeHTML(p.title)}">${escapeHTML(p.title)}</option>`
+        ).join('');
+        notice.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+
+      if (prevAppOrg) appOrgSelect.value = prevAppOrg;
+      if (prevLeaderOrg) leaderOrgSelect.value = prevLeaderOrg;
+      if (prevCandPost && Array.from(candPostSelect.options).some((opt) => opt.value === prevCandPost)) {
+        candPostSelect.value = prevCandPost;
+      }
+    }
+
+    // Закреплённая строка
+    function updatePinnedBar() {
+      const nick = document.getElementById('headerNickInput').value.trim();
+      const role = getRoleForNick(nick);
+      const latestNews = newsList[0];
+      const textEl = document.getElementById('pinnedStatusText');
+
+      if (latestNews) {
+        textEl.innerHTML = `<strong>${escapeHTML(latestNews.title)}</strong> (${SERVER_NAME}) — ${escapeHTML(latestNews.body)}`;
+      } else if (role) {
+        textEl.innerHTML = `Сервер <strong>${SERVER_NAME}</strong> • Вы вошли как <strong>${escapeHTML(nick)}</strong> с ролью <strong>${role.label} (Ранг ${role.rank})</strong>.`;
+      } else {
+        textEl.textContent = `Сервер ${SERVER_NAME} открыт! Укажите ник в шапке или нажмите «Пример» для быстрого заполнения анкет.`;
+      }
+    }
+
+    // Копирование анкет
+    function copyTextToClipboard(text, buttonEl) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      const old = buttonEl.textContent;
+      buttonEl.textContent = '✅ Скопировано';
+      setTimeout(() => { buttonEl.textContent = old; }, 1600);
+    }
+
+    document.getElementById('copyGeneralTemplateBtn').addEventListener('click', (e) => {
+      const imps = readImprovements('generalImprovementsList');
+      const txt = [
+        `Сервер: ${SERVER_NAME}`,
+        `Nick_Name: ${document.getElementById('appNick').value.trim() || 'Не указан'}`,
+        `Направление: ${document.getElementById('appCategory').value}`,
+        `Организация: ${document.getElementById('appOrg').value || '—'}`,
+        `Telegram: ${document.getElementById('appTelegram').value.trim() || 'Не указан'}`,
+        `Discord: ${document.getElementById('appDiscord').value.trim() || 'Не указан'}`,
+        `Улучшения:`,
+        ...imps.map((x, i) => `${i + 1}. ${x}`),
+        `Комментарий: ${document.getElementById('appComment').value.trim()}`
+      ].join('\n');
+      copyTextToClipboard(txt, e.currentTarget);
+    });
+
+    document.getElementById('copyLeaderTemplateBtn').addEventListener('click', (e) => {
+      const imps = readImprovements('leaderImprovementsList');
+      const txt = [
+        `Заявка на пост Лидера — ${SERVER_NAME}`,
+        `Nick_Name: ${document.getElementById('leaderNick').value.trim() || 'Не указан'}`,
+        `Возраст / Уровень: ${document.getElementById('leaderAgeLevel').value.trim()}`,
+        `Организация: ${document.getElementById('leaderOrgSelect').value}`,
+        `Telegram: ${document.getElementById('leaderTelegram').value.trim()}`,
+        `Discord: ${document.getElementById('leaderDiscord').value.trim() || 'Не указан'}`,
+        `Улучшения:`,
+        ...imps.map((x, i) => `${i + 1}. ${x}`),
+        `Опыт: ${document.getElementById('leaderExperience').value.trim()}`
+      ].join('\n');
+      copyTextToClipboard(txt, e.currentTarget);
+    });
+
+    document.getElementById('copyCandTemplateBtn').addEventListener('click', (e) => {
+      const imps = readImprovements('candImprovementsList');
+      const txt = [
+        `Заявление в Администрацию — ${SERVER_NAME}`,
+        `Nick_Name: ${document.getElementById('candNick').value.trim() || 'Не указан'}`,
+        `Пост: ${document.getElementById('candPostSelect').value}`,
+        `Возраст: ${document.getElementById('candAge').value.trim()}`,
+        `Telegram: ${document.getElementById('candTelegram').value.trim()}`,
+        `Discord: ${document.getElementById('candDiscord').value.trim() || 'Не указан'}`,
+        `Улучшения:`,
+        ...imps.map((x, i) => `${i + 1}. ${x}`),
+        `Мотивация: ${document.getElementById('candMotivation').value.trim()}`
+      ].join('\n');
+      copyTextToClipboard(txt, e.currentTarget);
+    });
+
+    // Отправка общих заявок
+    document.getElementById('generalApplyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nick = document.getElementById('appNick').value.trim();
+      const telegram = document.getElementById('appTelegram').value.trim();
+      const discord = document.getElementById('appDiscord').value.trim();
+      const category = document.getElementById('appCategory').value;
+      const org = document.getElementById('appOrg').value;
+      const comment = document.getElementById('appComment').value.trim();
+      const improvements = readImprovements('generalImprovementsList');
+
+      if (!nick || !telegram || !comment) return;
+      if (improvements.length < 3) {
+        alert('Укажите минимум 3 улучшения.');
+        return;
+      }
+
+      if (category === 'Вступление в организацию' && org) {
+        const orgObj = ORGANIZATIONS.find((o) => o.name === org);
+        if (orgObj && orgsState[orgObj.id]?.memberOpen === false) {
+          alert(`Набор в организацию «${org}» на сервере ${SERVER_NAME} сейчас закрыт.`);
+          return;
+        }
+      }
+
+      const ticket = nextTicketNumber();
+      const entry = {
+        id: ticket,
+        scope: 'general',
+        nick,
+        server: SERVER_NAME,
+        category,
+        org: org || '—',
+        telegram,
+        discord: discord || '—',
+        improvements,
+        comment,
+        photo: photoBuffers.app || '',
+        status: 'pending',
+        adminComment: '',
+        createdAt: formatDateNow()
+      };
+
+      apps.unshift(entry);
+      saveJSON(STORAGE_KEYS.APPS, apps);
+      applyNickEverywhere(nick);
+
+      const resBox = document.getElementById('generalSubmitResult');
+      resBox.innerHTML = `
+        <p class="font-extrabold text-emerald-200">✅ Заявка отправлена! Номер: <span class="text-white">${ticket}</span> (Сервер: ${SERVER_NAME})</p>
+        <p class="text-xs text-sky-100/85 mt-1">Сохраните номер <strong>${ticket}</strong> для проверки статуса.</p>
+      `;
+      resBox.classList.remove('hidden');
+
+      document.getElementById('appComment').value = '';
+      document.getElementById('appClearPhotoBtn').click();
+      resetImprovements('generalImprovementsList');
+      renderAll();
+    });
+
+    // Отправка заявок на пост Лидера
+    document.getElementById('leaderApplyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nick = document.getElementById('leaderNick').value.trim();
+      const ageLevel = document.getElementById('leaderAgeLevel').value.trim();
+      const orgName = document.getElementById('leaderOrgSelect').value;
+      const telegram = document.getElementById('leaderTelegram').value.trim();
+      const discord = document.getElementById('leaderDiscord').value.trim();
+      const experience = document.getElementById('leaderExperience').value.trim();
+      const improvements = readImprovements('leaderImprovementsList');
+
+      if (!nick || !ageLevel || !orgName || !telegram || !experience) return;
+      if (improvements.length < 3) {
+        alert('Для заявки на пост Лидера укажите минимум 3 улучшения.');
+        return;
+      }
+
+      const orgObj = ORGANIZATIONS.find((o) => o.name === orgName);
+      if (orgObj && orgsState[orgObj.id]?.leaderOpen === false) {
+        alert(`Набор на пост Лидера фракции «${orgName}» закрыт.`);
+        return;
+      }
+
+      const ticket = nextTicketNumber();
+      leaders.unshift({
+        id: ticket,
+        scope: 'leader',
+        nick,
+        server: SERVER_NAME,
+        ageLevel,
+        org: orgName,
+        telegram,
+        discord: discord || '—',
+        improvements,
+        experience,
+        photo: photoBuffers.leader || '',
+        status: 'pending',
+        adminComment: '',
+        createdAt: formatDateNow()
+      });
+
+      saveJSON(STORAGE_KEYS.LEADERS, leaders);
+      applyNickEverywhere(nick);
+
+      const resBox = document.getElementById('leaderSubmitResult');
+      resBox.innerHTML = `<p class="font-extrabold text-emerald-200">👑 Заявка на пост Лидера отправлена! Номер: <span class="text-white">${ticket}</span></p>`;
+      resBox.classList.remove('hidden');
+
+      document.getElementById('leaderExperience').value = '';
+      document.getElementById('leaderClearPhotoBtn').click();
+      resetImprovements('leaderImprovementsList');
+      renderAll();
+    });
+
+    // Отправка заявок в Администрацию
+    document.getElementById('candidateApplyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const openPosts = adminPosts.filter((p) => p.status === 'open');
+      if (openPosts.length === 0) {
+        alert('Набор в администрацию временно закрыт.');
+        return;
+      }
+
+      const nick = document.getElementById('candNick').value.trim();
+      const post = document.getElementById('candPostSelect').value;
+      const age = document.getElementById('candAge').value.trim();
+      const telegram = document.getElementById('candTelegram').value.trim();
+      const discord = document.getElementById('candDiscord').value.trim();
+      const motivation = document.getElementById('candMotivation').value.trim();
+      const improvements = readImprovements('candImprovementsList');
+
+      if (!nick || !post || !age || !telegram || !motivation) return;
+      if (improvements.length < 3) {
+        alert('Для заявления в администрацию укажите минимум 3 улучшения.');
+        return;
+      }
+
+      const ticket = nextTicketNumber();
+      candidates.unshift({
+        id: ticket,
+        scope: 'candidate',
+        nick,
+        server: SERVER_NAME,
+        post,
+        age,
+        telegram,
+        discord: discord || '—',
+        improvements,
+        motivation,
+        photo: photoBuffers.cand || '',
+        status: 'pending',
+        interviewTime: '',
+        adminComment: '',
+        createdAt: formatDateNow()
+      });
+
+      saveJSON(STORAGE_KEYS.CANDIDATES, candidates);
+      applyNickEverywhere(nick);
+
+      const resBox = document.getElementById('candSubmitResult');
+      resBox.innerHTML = `<p class="font-extrabold text-emerald-200">🎓 Заявление в администрацию отправлено! Номер: <span class="text-white">${ticket}</span></p>`;
+      resBox.classList.remove('hidden');
+
+      document.getElementById('candMotivation').value = '';
+      document.getElementById('candClearPhotoBtn').click();
+      resetImprovements('candImprovementsList');
+      renderAll();
+    });
+
+    // Поиск по номеру и по нику
+    function findAnyTicket(rawCode) {
+      const code = rawCode.trim().toUpperCase();
+      if (!code) return null;
+      return (
+        apps.find((x) => x.id.toUpperCase() === code) ||
+        leaders.find((x) => x.id.toUpperCase() === code) ||
+        candidates.find((x) => x.id.toUpperCase() === code) ||
+        null
+      );
+    }
+
+    function statusBadge(status) {
+      if (status === 'approved') {
+        return '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">Одобрено</span>';
+      }
+      if (status === 'rejected') {
+        return '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-500/20 text-red-200 border border-red-400/40">Отклонено</span>';
+      }
+      return '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-300/40">На рассмотрении</span>';
+    }
+
+    document.getElementById('checkTicketBtn').addEventListener('click', () => {
+      const code = document.getElementById('checkTicketInput').value;
+      const item = findAnyTicket(code);
+      const box = document.getElementById('ticketCheckResult');
+
+      if (!item) {
+        box.innerHTML = `<p class="text-red-300 font-semibold">Заявка с таким номером не найдена.</p>`;
+        return;
+      }
+
+      const title = item.scope === 'leader'
+        ? `Пост Лидера: ${item.org}`
+        : item.scope === 'candidate'
+          ? `Администрация: ${item.post}`
+          : `${item.category}${item.org && item.org !== '—' ? ` (${item.org})` : ''}`;
+
+      box.innerHTML = `
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-white">${escapeHTML(item.id)} • ${escapeHTML(item.nick)}</span>
+            ${statusBadge(item.status)}
+          </div>
+          <p class="text-xs text-sky-200/80">Раздел: <strong>${escapeHTML(title)}</strong> • Сервер: <strong>${SERVER_NAME}</strong></p>
+          ${item.interviewTime ? `<p class="text-xs text-amber-200">Обзвон: <strong>${escapeHTML(item.interviewTime)}</strong></p>` : ''}
+          <p class="text-xs text-sky-100">Комментарий проверяющего: ${escapeHTML(item.adminComment || 'Пока нет комментария')}</p>
+        </div>
+      `;
+    });
+
+    function renderNickSearch(nickQuery) {
+      const target = normalizeNick(nickQuery);
+      const box = document.getElementById('nickSearchResults');
+      if (!target) {
+        box.innerHTML = `<div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4">Введите Nick_Name для поиска заявок.</div>`;
+        return;
+      }
+
+      const found = [
+        ...apps.filter((x) => normalizeNick(x.nick) === target).map((x) => ({ ...x, kindLabel: x.category })),
+        ...leaders.filter((x) => normalizeNick(x.nick) === target).map((x) => ({ ...x, kindLabel: `Лидер: ${x.org}` })),
+        ...candidates.filter((x) => normalizeNick(x.nick) === target).map((x) => ({ ...x, kindLabel: `Администрация: ${x.post}` }))
+      ];
+
+      if (found.length === 0) {
+        box.innerHTML = `<div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4 text-sky-200/80">По нику <strong>${escapeHTML(nickQuery.trim())}</strong> заявок не найдено.</div>`;
+        return;
+      }
+
+      box.innerHTML = found.map((item) => `
+        <div class="rounded-2xl bg-slate-950/70 border border-sky-300/20 p-3.5 space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-white">${escapeHTML(item.id)} • ${escapeHTML(item.kindLabel)}</span>
+            ${statusBadge(item.status)}
+          </div>
+          <p class="text-xs text-sky-200/75">${escapeHTML(item.createdAt)} • Сервер ${SERVER_NAME}</p>
+          ${item.adminComment ? `<p class="text-xs text-amber-200">Ответ: ${escapeHTML(item.adminComment)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('searchNickBtn').addEventListener('click', () => {
+      const val = document.getElementById('searchNickInput').value;
+      applyNickEverywhere(val);
+      renderNickSearch(val);
+    });
+
+    // Рендер организаций
+    document.querySelectorAll('[data-org-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeOrgFilter = btn.dataset.orgFilter;
+        document.querySelectorAll('[data-org-filter]').forEach((b) => {
+          b.className = b.dataset.orgFilter === activeOrgFilter
+            ? 'org-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40'
+            : 'org-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20';
+        });
+        renderOrgs();
+      });
+    });
+
+    document.getElementById('orgSearchInput').addEventListener('input', renderOrgs);
+
+    function renderOrgs() {
+      const q = document.getElementById('orgSearchInput').value.trim().toLowerCase();
+      const list = ORGANIZATIONS.filter((o) => {
+        const matchesType = activeOrgFilter === 'all' || o.type === activeOrgFilter;
+        const matchesQuery = !q || o.name.toLowerCase().includes(q) || o.desc.toLowerCase().includes(q);
+        return matchesType && matchesQuery;
+      });
+
+      document.getElementById('orgsGrid').innerHTML = list.map((o) => {
+        const state = orgsState[o.id] || { memberOpen: true, leaderOpen: true };
+        return `
+          <div class="rounded-2xl bg-slate-950/65 border border-sky-300/20 p-4 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl">${o.icon}</span>
+                  <div>
+                    <h3 class="font-extrabold text-white text-sm sm:text-base">${escapeHTML(o.name)}</h3>
+                    <span class="text-[11px] font-bold ${o.type === 'gov' ? 'text-sky-300' : 'text-red-300'}">
+                      ${o.type === 'gov' ? 'Государственная структура' : 'Криминальная ОПГ'} • ${SERVER_NAME}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <p class="text-xs text-sky-100/80 leading-relaxed">${escapeHTML(o.desc)}</p>
+              <p class="text-xs text-amber-200/90"><strong>Критерии:</strong> ${escapeHTML(o.req)}</p>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-sky-300/10">
+              <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                <span class="px-2 py-0.5 rounded-md ${state.memberOpen ? 'bg-emerald-500/20 text-emerald-200' : 'bg-red-500/20 text-red-200'}">
+                  Состав: ${state.memberOpen ? 'Открыт' : 'Закрыт'}
+                </span>
+                <span class="px-2 py-0.5 rounded-md ${state.leaderOpen ? 'bg-amber-400/20 text-amber-200' : 'bg-red-500/20 text-red-200'}">
+                  Лидер: ${state.leaderOpen ? 'Открыт' : 'Закрыт'}
+                </span>
+              </div>
+              <button
+                type="button"
+                data-apply-org="${escapeHTML(o.name)}"
+                class="w-full py-2 rounded-xl text-xs font-extrabold bg-sky-400/20 hover:bg-sky-400/30 text-white border border-sky-300/35 transition"
+              >
+                Подать заявление в фракцию →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-apply-org]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchTab('apply');
+          document.getElementById('appCategory').value = 'Вступление в организацию';
+          document.getElementById('appOrg').value = btn.dataset.applyOrg;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    // Рендер разделов Лидеров, Кандидатов и Новостей
+    function renderLeadersAndCandidates() {
+      document.getElementById('leaderRecruitmentStatusList').innerHTML = ORGANIZATIONS.map((o) => {
+        const open = orgsState[o.id]?.leaderOpen !== false;
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950/60 border border-sky-300/15 px-3 py-2 text-xs">
+            <span class="font-semibold text-white">${o.icon} ${escapeHTML(o.name)}</span>
+            <span class="px-2 py-0.5 rounded-md font-bold ${open ? 'bg-emerald-500/20 text-emerald-200' : 'bg-red-500/20 text-red-200'}">
+              ${open ? 'Открыт' : 'Закрыт'}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      const approvedLeaders = leaders.filter((x) => x.status === 'approved');
+      document.getElementById('approvedLeadersList').innerHTML = approvedLeaders.length
+        ? approvedLeaders.map((item) => `
+            <div class="rounded-2xl bg-emerald-500/10 border border-emerald-400/35 p-3.5 space-y-1">
+              <div class="font-extrabold text-white">${escapeHTML(item.nick)} — ${escapeHTML(item.org)}</div>
+              <p class="text-xs text-sky-100/85">Telegram: ${escapeHTML(item.telegram)} • Сервер: ${SERVER_NAME}</p>
+              ${item.adminComment ? `<p class="text-xs text-amber-200">Примечание: ${escapeHTML(item.adminComment)}</p>` : ''}
+            </div>
+          `).join('')
+        : `<div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4">Список допущенных кандидатов появится после одобрения заявок в Админ-панели.</div>`;
+
+      document.getElementById('adminPostsPublicList').innerHTML = adminPosts.length
+        ? adminPosts.map((p) => `
+            <div class="rounded-2xl bg-slate-950/65 border border-sky-300/20 p-3.5 flex items-start justify-between gap-3">
+              <div>
+                <div class="font-bold text-white text-sm">${escapeHTML(p.title)}</div>
+                <p class="text-xs text-sky-200/80 mt-0.5">${escapeHTML(p.desc)}</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0 ${p.status === 'open' ? 'bg-emerald-500/20 text-emerald-200' : 'bg-red-500/20 text-red-200'}">
+                ${p.status === 'open' ? 'Открыт' : 'Закрыт'}
+              </span>
+            </div>
+          `).join('')
+        : `<div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4 text-xs">Постов администрации пока нет.</div>`;
+
+      const approvedCands = candidates.filter((x) => x.status === 'approved');
+      document.getElementById('approvedCandidatesList').innerHTML = approvedCands.length
+        ? approvedCands.map((item) => `
+            <div class="rounded-2xl bg-emerald-500/10 border border-emerald-400/35 p-3.5 space-y-1">
+              <div class="font-extrabold text-white">${escapeHTML(item.nick)} — ${escapeHTML(item.post)}</div>
+              <p class="text-xs text-sky-100/85">Telegram: ${escapeHTML(item.telegram)} • Сервер: ${SERVER_NAME}</p>
+              ${item.interviewTime ? `<p class="text-xs text-amber-200 font-semibold">Время обзвона: ${escapeHTML(item.interviewTime)}</p>` : ''}
+              ${item.adminComment ? `<p class="text-xs text-sky-200/80">Комментарий: ${escapeHTML(item.adminComment)}</p>` : ''}
+            </div>
+          `).join('')
+        : `<div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4">Список допущенных к обзвону кандидатов появится после одобрения заявок в Админ-панели.</div>`;
+    }
+
+    function renderNews() {
+      document.getElementById('newsFeedList').innerHTML = newsList.length
+        ? newsList.map((n) => `
+            <article class="rounded-2xl bg-slate-950/65 border border-sky-300/20 p-4 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-extrabold text-amber-200 text-base">${escapeHTML(n.title)}</h3>
+                <span class="text-xs text-sky-200/70">${escapeHTML(n.createdAt)} • ${SERVER_NAME}</span>
+              </div>
+              <p class="text-sm text-sky-100/90 whitespace-pre-line">${escapeHTML(n.body)}</p>
+            </article>
+          `).join('')
+        : `<div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4">Новостей пока нет. Администраторы могут опубликовать первое объявление в Админ-панели.</div>`;
+    }
+
+    // Общий чат
+    document.querySelectorAll('[data-chat-room]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeChatRoom = btn.dataset.chatRoom;
+        document.querySelectorAll('[data-chat-room]').forEach((b) => {
+          b.className = b.dataset.chatRoom === activeChatRoom
+            ? 'chat-room-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40'
+            : 'chat-room-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20';
+        });
+        renderChat();
+      });
+    });
+
+    document.querySelectorAll('.emoji-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById('chatTextInput');
+        input.value += btn.dataset.emoji;
+        input.focus();
+      });
+    });
+
+    function renderChat() {
+      const box = document.getElementById('chatMessagesBox');
+      const roomMsgs = chatMessages.filter((m) => m.room === activeChatRoom);
+      const perms = getEffectivePermissions();
+      const canDelete = Boolean(perms && perms.canModerateChat);
+
+      if (roomMsgs.length === 0) {
+        box.innerHTML = `<div class="text-center text-xs sm:text-sm text-sky-200/70 py-10">Сообщений в этой комнате пока нет. Напишите первым!</div>`;
+        return;
+      }
+
+      box.innerHTML = roomMsgs.map((m) => {
+        const senderRole = getRoleForNick(m.nick);
+        return `
+          <div class="rounded-2xl bg-slate-900/80 border border-sky-300/15 p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-white text-sm">${escapeHTML(m.nick)}</span>
+                ${senderRole ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${senderRole.badgeClass}">${senderRole.label}</span>` : ''}
+                <span class="text-[11px] text-sky-200/60">${escapeHTML(m.time)}</span>
+              </div>
+              ${canDelete ? `<button type="button" data-del-msg="${m.id}" class="text-xs font-bold text-red-300 hover:underline">Удалить</button>` : ''}
+            </div>
+            ${m.text ? `<p class="text-sm text-sky-100 break-words">${escapeHTML(m.text)}</p>` : ''}
+            ${m.photo ? `<img src="${m.photo}" alt="Фото в чате" data-view-photo="${m.id}" class="max-h-52 rounded-xl border border-sky-300/25 cursor-pointer object-contain bg-slate-950" />` : ''}
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('[data-del-msg]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          chatMessages = chatMessages.filter((x) => x.id !== btn.dataset.delMsg);
+          saveJSON(STORAGE_KEYS.CHAT, chatMessages);
+          renderChat();
+        });
+      });
+
+      box.querySelectorAll('[data-view-photo]').forEach((img) => {
+        img.addEventListener('click', () => {
+          const found = chatMessages.find((x) => x.id === img.dataset.viewPhoto);
+          if (found?.photo) openPhotoLightbox(found.photo, `Фото от ${found.nick}`);
+        });
+      });
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nickInput = document.getElementById('chatNickInput');
+      const textInput = document.getElementById('chatTextInput');
+      const nick = nickInput.value.trim();
+      const text = textInput.value.trim();
+      const photo = photoBuffers.chat || '';
+
+      if (!nick) {
+        alert('Укажите ваш Nick_Name.');
+        return;
+      }
+      if (!text && !photo) return;
+
+      applyNickEverywhere(nick);
+
+      chatMessages.push({
+        id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        room: activeChatRoom,
+        nick,
+        text,
+        photo,
+        time: formatDateNow()
+      });
+      saveJSON(STORAGE_KEYS.CHAT, chatMessages);
+
+      textInput.value = '';
+      document.getElementById('chatClearPhotoBtn').click();
+      renderChat();
+    });
+
+    // Вход и управление в Админ-панели
+    document.getElementById('fillDamagePassBtn').addEventListener('click', () => {
+      document.getElementById('adminPassInput').value = ADMIN_PASS;
+    });
+
+    document.getElementById('quickRoleLoginBtn').addEventListener('click', () => {
+      const nick = document.getElementById('adminLoginNick').value.trim();
+      const role = getRoleForNick(nick);
+      if (role) {
+        adminSession = { nick, roleKey: role.key };
+        syncAdminSessionUI();
+      }
+    });
+
+    document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nickInput = document.getElementById('adminLoginNick').value.trim();
+      const passInput = document.getElementById('adminPassInput').value;
+      const errEl = document.getElementById('adminLoginError');
+
+      if (passInput === ADMIN_PASS) {
+        adminSession = {
+          nick: nickInput || 'Создатель',
+          roleKey: 'creator'
+        };
+        if (nickInput) applyNickEverywhere(nickInput);
+        errEl.classList.add('hidden');
+        syncAdminSessionUI();
+        return;
+      }
+
+      const assigned = getRoleForNick(nickInput);
+      if (assigned) {
+        adminSession = { nick: nickInput, roleKey: assigned.key };
+        applyNickEverywhere(nickInput);
+        errEl.classList.add('hidden');
+        syncAdminSessionUI();
+        return;
+      }
+
+      errEl.textContent = 'Неверный пароль или этому нику ещё не выдана роль в панели.';
+      errEl.classList.remove('hidden');
+    });
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      adminSession = null;
+      document.getElementById('adminPassInput').value = '';
+      syncAdminSessionUI();
+    });
+
+    function syncAdminSessionUI() {
+      const currentNick = document.getElementById('headerNickInput').value.trim();
+      if (!adminSession && currentNick) {
+        const r = getRoleForNick(currentNick);
+        if (r) {
+          adminSession = { nick: currentNick, roleKey: r.key };
+        }
+      }
+
+      const loginCard = document.getElementById('adminLoginCard');
+      const workspace = document.getElementById('adminWorkspace');
+      const perms = getEffectivePermissions();
+
+      if (!perms) {
+        loginCard.classList.remove('hidden');
+        workspace.classList.add('hidden');
+        return;
+      }
+
+      loginCard.classList.add('hidden');
+      workspace.classList.remove('hidden');
+
+      const badge = document.getElementById('activeSessionRoleBadge');
+      badge.textContent = `${perms.label} (Ранг ${perms.rank})`;
+      badge.className = `px-3 py-1 rounded-full text-xs font-extrabold border ${perms.badgeClass}`;
+      document.getElementById('activeSessionNickLabel').textContent = `Ник: ${adminSession.nick}`;
+
+      // Настройка видимости подвкладок по правам роли
+      document.querySelector('[data-admin-sub="recruit"]').classList.toggle('hidden', !perms.canManageRecruit);
+      document.querySelector('[data-admin-sub="news"]').classList.toggle('hidden', !perms.canManageNews);
+      document.querySelector('[data-admin-sub="roles"]').classList.toggle('hidden', !perms.canAssignRoles);
+
+      if (activeAdminSub === 'recruit' && !perms.canManageRecruit) activeAdminSub = 'apps';
+      if (activeAdminSub === 'news' && !perms.canManageNews) activeAdminSub = 'apps';
+      if (activeAdminSub === 'roles' && !perms.canAssignRoles) activeAdminSub = 'apps';
+
+      // Настройка доступных разделов заявок по рангу
+      document.querySelectorAll('[data-app-scope]').forEach((btn) => {
+        const allowed = perms.scopes.includes(btn.dataset.appScope);
+        btn.classList.toggle('hidden', !allowed);
+      });
+      if (!perms.scopes.includes(activeAppScope)) {
+        activeAppScope = perms.scopes[0] || 'general';
+      }
+
+      switchAdminSub(activeAdminSub);
+      renderAdminPanel();
+    }
+
+    function switchAdminSub(sub) {
+      activeAdminSub = sub;
+      document.querySelectorAll('.admin-sub-panel').forEach((p) => {
+        p.classList.toggle('hidden', p.id !== `admin-sub-${sub}`);
+      });
+      document.querySelectorAll('.admin-sub-btn').forEach((b) => {
+        b.className = b.dataset.adminSub === sub
+          ? 'admin-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40'
+          : 'admin-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20';
+      });
+    }
+
+    document.querySelectorAll('[data-admin-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const perms = getEffectivePermissions();
+        if (!perms) return;
+        const target = btn.dataset.adminSub;
+        if (target === 'recruit' && !perms.canManageRecruit) return;
+        if (target === 'news' && !perms.canManageNews) return;
+        if (target === 'roles' && !perms.canAssignRoles) return;
+        switchAdminSub(target);
+      });
+    });
+
+    document.querySelectorAll('[data-app-scope]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const perms = getEffectivePermissions();
+        if (!perms || !perms.scopes.includes(btn.dataset.appScope)) return;
+        activeAppScope = btn.dataset.appScope;
+        renderAdminApps();
+      });
+    });
+
+    document.getElementById('adminSearchInput').addEventListener('input', renderAdminApps);
+
+    function renderAdminPanel() {
+      const allItems = [...apps, ...leaders, ...candidates];
+      const pendingCount = allItems.filter((x) => x.status === 'pending').length;
+      const approvedCount = allItems.filter((x) => x.status === 'approved').length;
+      const rejectedCount = allItems.filter((x) => x.status === 'rejected').length;
+
+      document.getElementById('statTotalApps').textContent = String(allItems.length);
+      document.getElementById('statPendingApps').textContent = String(pendingCount);
+      document.getElementById('statApprovedApps').textContent = String(approvedCount);
+      document.getElementById('statRejectedApps').textContent = String(rejectedCount);
+      document.getElementById('pendingTotalBadge').textContent = String(pendingCount);
+
+      renderAdminApps();
+      renderRecruitManage();
+      renderAdminNews();
+      renderAssignedRoles();
+    }
+
+    function renderAdminApps() {
+      const perms = getEffectivePermissions();
+      if (!perms) return;
+
+      document.querySelectorAll('[data-app-scope]').forEach((btn) => {
+        btn.className = btn.dataset.appScope === activeAppScope
+          ? 'app-scope-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-400/25 text-white border border-sky-300/40'
+          : 'app-scope-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900/70 text-sky-200 border border-sky-300/20';
+      });
+
+      const source = activeAppScope === 'leader' ? leaders : activeAppScope === 'candidate' ? candidates : apps;
+      const q = document.getElementById('adminSearchInput').value.trim().toLowerCase();
+
+      const filtered = source.filter((item) => {
+        if (!q) return true;
+        return (
+          item.id.toLowerCase().includes(q) ||
+          item.nick.toLowerCase().includes(q) ||
+          (item.telegram || '').toLowerCase().includes(q) ||
+          (item.org || '').toLowerCase().includes(q) ||
+          (item.post || '').toLowerCase().includes(q)
+        );
+      });
+
+      const box = document.getElementById('adminAppsList');
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4 text-xs sm:text-sm text-sky-200/80">Заявок в этом разделе пока нет.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map((item) => {
+        const metaLine = item.scope === 'leader'
+          ? `Фракция: <strong>${escapeHTML(item.org)}</strong> • ${escapeHTML(item.ageLevel)}`
+          : item.scope === 'candidate'
+            ? `Пост: <strong>${escapeHTML(item.post)}</strong> • Возраст: <strong>${escapeHTML(item.age)}</strong>`
+            : `Категория: <strong>${escapeHTML(item.category)}</strong> • Фракция: <strong>${escapeHTML(item.org)}</strong>`;
+
+        const bodyText = item.experience || item.motivation || item.comment || '';
+
+        return `
+          <div class="rounded-2xl bg-slate-950/75 border border-sky-300/20 p-4 space-y-3" data-ticket-card="${escapeHTML(item.id)}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-white text-sm">${escapeHTML(item.id)} • ${escapeHTML(item.nick)}</span>
+                ${statusBadge(item.status)}
+                <span class="text-xs text-sky-200/70">${escapeHTML(item.createdAt)}</span>
+              </div>
+              <span class="text-xs text-amber-200 font-semibold">TG: ${escapeHTML(item.telegram)} ${item.discord && item.discord !== '—' ? `• DS: ${escapeHTML(item.discord)}` : ''}</span>
+            </div>
+
+            <p class="text-xs text-sky-200/85">${metaLine}</p>
+
+            <div class="rounded-xl bg-slate-900/70 p-3 space-y-1">
+              <div class="text-xs font-bold text-amber-200">Улучшения (${item.improvements.length}):</div>
+              <ul class="list-disc pl-5 text-xs text-sky-100/90 space-y-0.5">
+                ${item.improvements.map((imp) => `<li>${escapeHTML(imp)}</li>`).join('')}
+              </ul>
+            </div>
+
+            <p class="text-xs sm:text-sm text-sky-100/90">${escapeHTML(bodyText)}</p>
+
+            ${item.photo ? `<button type="button" data-open-app-photo="${escapeHTML(item.id)}" class="px-3 py-1.5 rounded-xl bg-sky-400/20 text-sky-100 border border-sky-300/35 text-xs font-bold">🖼️ Открыть фото</button>` : ''}
+
+            ${item.scope === 'candidate' ? `
+              <div>
+                <label class="block text-[11px] font-bold text-sky-200/80 mb-1">Время обзвона (для списка допущенных)</label>
+                <input
+                  type="text"
+                  value="${escapeHTML(item.interviewTime || '')}"
+                  placeholder="Например: Сегодня в 19:00 МСК"
+                  class="interview-input w-full sm:w-80 rounded-xl bg-slate-900 border border-sky-300/25 px-3 py-1.5 text-xs text-white"
+                />
+              </div>
+            ` : ''}
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value="${escapeHTML(item.adminComment || '')}"
+                placeholder="Комментарий проверяющего..."
+                class="comment-input flex-1 rounded-xl bg-slate-900 border border-sky-300/25 px-3 py-2 text-xs text-white"
+              />
+              <button type="button" data-decide="approved" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40">
+                Одобрить
+              </button>
+              <button type="button" data-decide="rejected" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-red-500/25 hover:bg-red-500/35 text-red-200 border border-red-400/40">
+                Отклонить
+              </button>
+              <button type="button" data-decide="pending" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/35">
+                На рассмотрение
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('[data-open-app-photo]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = source.find((x) => x.id === btn.dataset.openAppPhoto);
+          if (found?.photo) openPhotoLightbox(found.photo, `Заявка ${found.id} (${found.nick})`);
+        });
+      });
+
+      box.querySelectorAll('[data-decide]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('[data-ticket-card]');
+          const ticketId = card.dataset.ticketCard;
+          const decision = btn.dataset.decide;
+          const commentVal = card.querySelector('.comment-input').value.trim();
+          const interviewVal = card.querySelector('.interview-input')?.value.trim() || '';
+
+          const targetItem = source.find((x) => x.id === ticketId);
+          if (!targetItem) return;
+          targetItem.status = decision;
+          targetItem.adminComment = commentVal;
+          if (targetItem.scope === 'candidate') {
+            targetItem.interviewTime = interviewVal;
+          }
+
+          saveJSON(STORAGE_KEYS.APPS, apps);
+          saveJSON(STORAGE_KEYS.LEADERS, leaders);
+          saveJSON(STORAGE_KEYS.CANDIDATES, candidates);
+          renderAll();
+        });
+      });
+    }
+
+    // Управление наборами и постами
+    document.getElementById('createAdminPostForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const perms = getEffectivePermissions();
+      if (!perms?.canManageRecruit) return;
+
+      const title = document.getElementById('newAdminPostTitle').value.trim();
+      const desc = document.getElementById('newAdminPostDesc').value.trim();
+      const status = document.getElementById('newAdminPostStatus').value;
+      if (!title || !desc) return;
+
+      adminPosts.push({
+        id: `post_${Date.now()}`,
+        title,
+        desc,
+        status
+      });
+      saveJSON(STORAGE_KEYS.ADMIN_POSTS, adminPosts);
+      document.getElementById('newAdminPostTitle').value = '';
+      document.getElementById('newAdminPostDesc').value = '';
+      renderAll();
+    });
+
+    function renderRecruitManage() {
+      const postsBox = document.getElementById('adminPostsManageList');
+      postsBox.innerHTML = adminPosts.map((p) => `
+        <div class="rounded-2xl bg-slate-950/70 border border-sky-300/20 p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-white text-sm">${escapeHTML(p.title)}</div>
+              <p class="text-xs text-sky-200/75">${escapeHTML(p.desc)}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold ${p.status === 'open' ? 'bg-emerald-500/20 text-emerald-200' : 'bg-red-500/20 text-red-200'}">
+              ${p.status === 'open' ? 'Открыт' : 'Закрыт'}
+            </span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" data-toggle-post="${p.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-400/20 text-white border border-sky-300/35">
+              ${p.status === 'open' ? 'Закрыть набор' : 'Открыть набор'}
+            </button>
+            <button type="button" data-del-post="${p.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-500/20 text-red-200 border border-red-400/35">
+              Удалить
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      postsBox.querySelectorAll('[data-toggle-post]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = adminPosts.find((x) => x.id === btn.dataset.togglePost);
+          if (!item) return;
+          item.status = item.status === 'open' ? 'closed' : 'open';
+          saveJSON(STORAGE_KEYS.ADMIN_POSTS, adminPosts);
+          renderAll();
+        });
+      });
+
+      postsBox.querySelectorAll('[data-del-post]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          adminPosts = adminPosts.filter((x) => x.id !== btn.dataset.delPost);
+          saveJSON(STORAGE_KEYS.ADMIN_POSTS, adminPosts);
+          renderAll();
+        });
+      });
+
+      const orgsBox = document.getElementById('orgsRecruitmentManageList');
+      orgsBox.innerHTML = ORGANIZATIONS.map((o) => {
+        const st = orgsState[o.id] || { memberOpen: true, leaderOpen: true };
+        return `
+          <div class="rounded-2xl bg-slate-950/70 border border-sky-300/20 p-3.5 space-y-2.5">
+            <div class="font-bold text-white text-sm">${o.icon} ${escapeHTML(o.name)}</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-toggle-org-member="${o.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-bold ${st.memberOpen ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/35' : 'bg-red-500/20 text-red-200 border border-red-400/35'}">
+                Состав: ${st.memberOpen ? 'Открыт' : 'Закрыт'}
+              </button>
+              <button type="button" data-toggle-org-leader="${o.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-bold ${st.leaderOpen ? 'bg-amber-400/20 text-amber-200 border border-amber-300/35' : 'bg-red-500/20 text-red-200 border border-red-400/35'}">
+                Лидер: ${st.leaderOpen ? 'Открыт' : 'Закрыт'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      orgsBox.querySelectorAll('[data-toggle-org-member]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleOrgMember;
+          orgsState[id].memberOpen = !orgsState[id].memberOpen;
+          saveJSON(STORAGE_KEYS.ORGS_STATE, orgsState);
+          renderAll();
+        });
+      });
+
+      orgsBox.querySelectorAll('[data-toggle-org-leader]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleOrgLeader;
+          orgsState[id].leaderOpen = !orgsState[id].leaderOpen;
+          saveJSON(STORAGE_KEYS.ORGS_STATE, orgsState);
+          renderAll();
+        });
+      });
+    }
+
+    // Новости в админке
+    document.getElementById('publishNewsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const perms = getEffectivePermissions();
+      if (!perms?.canManageNews) return;
+
+      const title = document.getElementById('newsTitleInput').value.trim();
+      const body = document.getElementById('newsBodyInput').value.trim();
+      if (!title || !body) return;
+
+      newsList.unshift({
+        id: `news_${Date.now()}`,
+        title,
+        body,
+        createdAt: formatDateNow()
+      });
+      saveJSON(STORAGE_KEYS.NEWS, newsList);
+      document.getElementById('newsTitleInput').value = '';
+      document.getElementById('newsBodyInput').value = '';
+      renderAll();
+    });
+
+    function renderAdminNews() {
+      const box = document.getElementById('adminNewsList');
+      box.innerHTML = newsList.map((n) => `
+        <div class="rounded-2xl bg-slate-950/70 border border-sky-300/20 p-3.5 flex items-start justify-between gap-3">
+          <div>
+            <div class="font-bold text-amber-200 text-sm">${escapeHTML(n.title)}</div>
+            <p class="text-xs text-sky-100/85 mt-1">${escapeHTML(n.body)}</p>
+          </div>
+          <button type="button" data-del-news="${n.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-500/20 text-red-200 border border-red-400/35">
+            Удалить
+          </button>
+        </div>
+      `).join('');
+
+      box.querySelectorAll('[data-del-news]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          newsList = newsList.filter((x) => x.id !== btn.dataset.delNews);
+          saveJSON(STORAGE_KEYS.NEWS, newsList);
+          renderAll();
+        });
+      });
+    }
+
+    // Выдача ролей по нику (только Создатель)
+    document.getElementById('assignRoleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const perms = getEffectivePermissions();
+      if (!perms?.canAssignRoles) {
+        alert('Выдавать роли может только Создатель.');
+        return;
+      }
+
+      const nick = document.getElementById('roleNickInput').value.trim();
+      const rankKey = document.getElementById('roleRankSelect').value;
+      if (!nick || !ROLE_DEFS[rankKey]) return;
+
+      assignedRoles[normalizeNick(nick)] = rankKey;
+      saveJSON(STORAGE_KEYS.ROLES, assignedRoles);
+      document.getElementById('roleNickInput').value = '';
+      renderAll();
+    });
+
+    function renderAssignedRoles() {
+      const box = document.getElementById('assignedRolesList');
+      const entries = Object.entries(assignedRoles);
+      if (entries.length === 0) {
+        box.innerHTML = `<div class="rounded-2xl bg-slate-950/60 border border-sky-300/15 p-4 text-xs text-sky-200/80">Выданных ролей пока нет. Укажите Nick_Name выше, чтобы выдать роль.</div>`;
+        return;
+      }
+
+      box.innerHTML = entries.map(([nickKey, roleKey]) => {
+        const def = ROLE_DEFS[roleKey];
+        if (!def) return '';
+        return `
+          <div class="rounded-2xl bg-slate-950/75 border border-sky-300/20 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-extrabold text-white text-sm">${escapeHTML(nickKey)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${def.badgeClass}">
+                ${def.label} (Ранг ${def.rank})
+              </span>
+            </div>
+            <button type="button" data-revoke-role="${escapeHTML(nickKey)}" class="px-3 py-1 rounded-xl text-xs font-bold bg-red-500/20 text-red-200 border border-red-400/35">
+              Снять роль
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('[data-revoke-role]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.revokeRole;
+          delete assignedRoles[key];
+          saveJSON(STORAGE_KEYS.ROLES, assignedRoles);
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      populateSelects();
+      updatePinnedBar();
+      renderOrgs();
+      renderLeadersAndCandidates();
+      renderNews();
+      renderChat();
+
+      const allItems = [...apps, ...leaders, ...candidates];
+      document.getElementById('pendingTotalBadge').textContent = String(
+        allItems.filter((x) => x.status === 'pending').length
+      );
+
+      if (adminSession && getEffectivePermissions()) {
+        renderAdminPanel();
+      }
+    }
+
+    const savedQuickNick = localStorage.getItem(STORAGE_KEYS.QUICK_NICK) || '';
+    if (savedQuickNick) {
+      applyNickEverywhere(savedQuickNick);
+    } else {
+      renderAll();
+    }
+  </script>
+</body>
+</html>
